@@ -1,0 +1,52 @@
+# Testing
+
+## Host checks
+
+Run these from the repository root with Flutter 3.50.1 and Dart 3.14.0.
+
+```sh
+flutter pub get
+dart format --output=none --set-exit-if-changed lib test integration_test test_driver
+flutter analyze
+flutter test
+```
+
+All 25 host tests passed on macOS 15.8.1 x86-64. They cover financial bounds and rounding, SQLite initialization and reopen, transaction rollback and concurrency, market isolation and live sorting, and complete widget paths. One test uses a 320 × 640 logical viewport with 1.8× text, keyboard insets and Android tap-target guidelines. The [acceptance matrix](ACCEPTANCE.md) maps each assignment scenario to evidence.
+
+## Android integration and true restart
+
+Run both commands with the same fresh test run ID and keep the app installed between them. The test uses its own SQLite file for each ID. The commands below use the emulator ID from the verified run.
+
+```sh
+device=emulator-5554
+run="assignment_$(date +%s)"
+
+flutter test --no-uninstall -d "$device" \\
+  --dart-define=ACCEPTANCE_RUN_ID="$run" \\
+  integration_test/assignment_test.dart
+
+adb -s "$device" shell am force-stop com.trading021.trading_021
+
+flutter test --no-uninstall -d "$device" \\
+  --dart-define=ACCEPTANCE_RUN_ID="$run" \\
+  --dart-define=VERIFY_RESTART=true \\
+  integration_test/assignment_test.dart
+```
+
+Both runs passed on Android 17, API 37 x86-64. The final seed flow ran in PID 4968 and the restore flow ran in PID 5150. The restored fixture had Favorites ordered TCS then RELIANCE, Research containing RELIANCE, ₹4,86,100.00 in cash, two shares each of RELIANCE and TCS, and three orders. The test asserts exact stored values and checks the restored UI.
+
+For a manual check, create a second watchlist, make a buy and partial sale, and note the remaining quantity, cash and order IDs. Force-stop the app, reopen it from the launcher and compare the lists, ticket wallet and history.
+
+## Profile mode
+
+[Realtime performance](PERFORMANCE.md) has the reproducible driver command and all measured windows. The driver scrolls Watchlists, Market, Holdings and the ticket for at least 31 seconds per screen at each rate. Its test fixture includes all ten positions and makes a simulated trade at each rate.
+
+The measured emulator sustained more than 60 ticks per second in Stress. Raster timing crossed the 60 Hz budget with both renderer configurations. A physical mobile device is required to confirm the final smoothness criterion on actual hardware.
+
+## Clean checkout
+
+A fresh local clone of application commit `c3001e3` passed `flutter pub get` and `flutter run --no-resident -d emulator-5554`. The app launched to Favorites. Using the Android keyboard, a manual order for two RELIANCE shares filled at ₹2,956.17 per share, for ₹5,912.34 total and an exact remaining balance of ₹4,94,087.66. The README screenshots came from this build.
+
+## Platform notes
+
+The development Mac had Apple's command-line tools and lacked a full Xcode installation. Android build, launch, integration testing and profiling ran through the locally configured SDK and emulator.

@@ -10,7 +10,7 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 - [x] Phase 5 · Pass · Live holdings.
 - [x] Phase 6 · Pass · End-to-end regression and restart.
 - [x] Phase 7 · Profiled · Throughput passes. Emulator raster caveat recorded.
-- [ ] Phase 8 · In progress · Documentation and delivery.
+- [x] Phase 8 · Pass · Documentation, screenshots and clean checkout delivered.
 
 ## Acceptance gates
 
@@ -25,7 +25,7 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 | Exact wallet, cost basis, partial/full sale, capture, concurrency, rollback, history persistence | 4, repository, provider and database reopen tests | Pass, including Android process restart. |
 | Live holdings, exact aggregates and dynamic sorting, tie-breaks, empty state and ten holdings | 5–7, unit, provider, widget and profile tests | Exact totals, ordering, isolation and full exit pass. Profile recorded live sort changes. |
 | Process restart, small screen, text scale, keyboard and failure states | 6, device and widget tests | Pass |
-| Clean checkout, README, CI and recording script | 8, clean checkout and documentation | Pending |
+| Clean checkout, README, CI and recording script | 8, clean checkout and documentation | Pass |
 
 ## Phase 0 environment
 
@@ -91,3 +91,11 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 - The alternate-renderer repeat completed and exported all eight windows, sustaining 61.51–62.21 stress ticks per second. Both renderers exceeded the emulator raster frame budget during some work. The throughput gate passed. Smoothness on physical hardware remains unverified. Full frame data is summarized in [PERFORMANCE.md](docs/PERFORMANCE.md).
 - Added the official Cupertino icon font for the Material stack's adaptive widgets after the profile APK tree shaker flagged the missing font. `flutter pub outdated` reports all direct and dev packages up to date. Final format check, analyzer and 25 host tests passed.
 - Next action: create delivery documentation and verify a fresh checkout.
+
+## Phase 8 evidence
+
+- A fresh local clone of `c3001e3` passed `flutter pub get` and `flutter run --no-resident -d emulator-5554`. The emulator displayed the production Flutter app. Captured four real screens and verified a manually typed two-share order with exact wallet arithmetic.
+- Final format check, `flutter analyze --no-pub` and 25 host tests passed. Repeated both Android integration runs on the final application source. PID 4968 seeded the database and PID 5150 restored it after a force-stop.
+- README, [testing guide](docs/TESTING.md), [acceptance matrix](docs/ACCEPTANCE.md), [performance results](docs/PERFORMANCE.md), [recording script](docs/WALKTHROUGH.md) and the pinned CI workflow are ready. Local YAML parse and documentation link checks passed.
+- Full Xcode and physical mobile hardware were unavailable for iOS execution and physical-device frame profiling. The emulator raster budget results are recorded.
+- Owner delivery is to publish the local repository, record the walk-through, and submit the public URL and actual video by Friday, 4 December 2026.
