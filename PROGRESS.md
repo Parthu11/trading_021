@@ -5,8 +5,8 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 - [x] Phase 0 · Pass · Scaffold and baseline on installed stable SDK.
 - [x] Phase 1 · Pass · Architecture, money and database.
 - [x] Phase 2 · Pass · Market feed and screen.
-- [ ] Phase 3 · In progress · Persistent watchlists.
-- [ ] Phase 4 · Pending · Atomic market orders.
+- [x] Phase 3 · Pass · Persistent watchlists.
+- [ ] Phase 4 · In progress · Atomic market orders.
 - [ ] Phase 5 · Pending · Live holdings.
 - [ ] Phase 6 · Pending · End-to-end regression and restart.
 - [ ] Phase 7 · Pending · Profile evidence and UI polish.
@@ -16,8 +16,8 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 
 | Gate | Phase and planned evidence | Status |
 | --- | --- | --- |
-| Watchlist create, rename, delete, empty state, add from ten, duplicates within a list | 3, repository and widget tests | Pending |
-| Ordered restore, reorder binding, durable removal, shared live quotes and no interruption when removed | 3, database reopen and widget tests | Pending |
+| Watchlist create, rename, delete, empty state, add from ten, duplicates within a list | 3, repository and widget tests | Pass |
+| Ordered restore, reorder binding, durable removal, shared live quotes and no interruption when removed | 3, database reopen and widget tests | Pass |
 | Correct watchlist and holding ticket prefills | 4–6, widget and integration tests | Pending |
 | Ten rows, tick direction, shared feed, rate change and disposal | 2, provider and widget tests | Pass |
 | Navigation freshness, unrelated-row isolation and smooth scrolling at 50+ ticks/s | 2, 6–7, widget and profile tests | Freshness and isolation pass. Device profile pending. |
@@ -48,3 +48,10 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 - Shared app-scoped market scheduler, ten price seeds, normal 1 and stress 6 ticks/s per symbol, current immutable snapshots, selected quote families, lifecycle suspension and localized up/down flashes.
 - `dart format lib test`, `flutter analyze --no-pub` and `flutter test --no-pub --reporter expanded` passed (9 tests). Deterministic tests counted 10 normal and at least 60 stress ticks per simulated second. A widget build counter confirmed the unrelated row stayed at one build.
 - Next action: persist watchlist mutations and connect the picker/reorder UI.
+
+## Phase 3 evidence
+
+- Watchlist create, trim/rename, confirmed delete, per-list picker, drag reorder, remove, live rows and the ticket route are connected. SQLite file reopen verified durable order, removal and cascade deletion. Widget tests dragged a real handle and confirmed live quote binding and shared symbols across lists.
+- Migrated to the official Material UI 1.12.0 package on Flutter 3.50.1 and aligned Android with its generated Gradle 9.5.0, AGP 9.3.1 and Kotlin 2.4.20 template. `flutter pub upgrade` and `flutter pub outdated` found all direct and development packages current. The lock now resolves SQLite 3.9.2.
+- `flutter pub get`, `dart format lib test`, `flutter analyze --no-pub` and `flutter test --no-pub --reporter expanded` passed on 3.50.1 (11 tests). The earlier SDK built its debug APK. Latest-SDK Android rebuild is underway with updated Gradle.
+- Next action: execute orders at immutable captured quotes and build the live ticket.

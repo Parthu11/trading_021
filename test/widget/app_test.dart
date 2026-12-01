@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trading_021/app/app.dart';
@@ -6,7 +6,6 @@ import 'package:trading_021/core/database/database_providers.dart';
 import 'package:trading_021/core/money/money.dart';
 import 'package:trading_021/features/market/domain/stock.dart';
 import 'package:trading_021/features/market/presentation/market_providers.dart';
-import 'package:trading_021/features/watchlists/domain/watchlist.dart';
 import 'package:trading_021/features/watchlists/presentation/watchlist_providers.dart';
 
 import '../support/manual_market.dart';
@@ -22,7 +21,7 @@ void main() {
         overrides: [
           databaseReadyProvider.overrideWith((_) async {}),
           marketFeedProvider.overrideWithValue(market),
-          watchlistRepositoryProvider.overrideWithValue(_EmptyWatchlists()),
+          watchlistsProvider.overrideWith((_) => Stream.value(const [])),
         ],
         child: const TradingApp(),
       ),
@@ -42,9 +41,4 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(formatPaise(reliance.openPaise + 5)), findsOneWidget);
   });
-}
-
-class _EmptyWatchlists implements WatchlistRepository {
-  @override
-  Stream<List<Watchlist>> watchLists() => Stream.value(const []);
 }
