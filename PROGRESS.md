@@ -8,8 +8,8 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 - [x] Phase 3 · Pass · Persistent watchlists.
 - [x] Phase 4 · Pass · Atomic market orders.
 - [x] Phase 5 · Pass · Live holdings.
-- [ ] Phase 6 · In progress · End-to-end regression and restart.
-- [ ] Phase 7 · Pending · Profile evidence and UI polish.
+- [x] Phase 6 · Pass · End-to-end regression and restart.
+- [ ] Phase 7 · In progress · Profile evidence and UI polish.
 - [ ] Phase 8 · Pending · Documentation and delivery.
 
 ## Acceptance gates
@@ -18,13 +18,13 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 | --- | --- | --- |
 | Watchlist create, rename, delete, empty state, add from ten, duplicates within a list | 3, repository and widget tests | Pass |
 | Ordered restore, reorder binding, durable removal, shared live quotes and no interruption when removed | 3, database reopen and widget tests | Pass |
-| Correct watchlist and holding ticket prefills | 4–6, widget and integration tests | Both widget prefills pass. Device checks pending. |
+| Correct watchlist and holding ticket prefills | 4–6, widget and integration tests | Both widget and Android device prefills pass. |
 | Ten rows, tick direction, shared feed, rate change and disposal | 2, provider and widget tests | Pass |
 | Navigation freshness, unrelated-row isolation and smooth scrolling at 50+ ticks/s | 2, 6–7, widget and profile tests | Freshness and isolation pass. Device profile pending. |
 | Live projection, invalid quantities, insufficient cash, oversell and exact fill | 4, domain, repository and widget tests | Pass |
-| Exact wallet, cost basis, partial/full sale, capture, concurrency, rollback, history persistence | 4, repository, provider and database reopen tests | Pass. Device process restart pending. |
+| Exact wallet, cost basis, partial/full sale, capture, concurrency, rollback, history persistence | 4, repository, provider and database reopen tests | Pass, including Android process restart. |
 | Live holdings, exact aggregates and dynamic sorting, tie-breaks, empty state and ten holdings | 5–7, unit, provider, widget and profile tests | Exact totals, ordering, isolation and full exit pass. Device profile pending. |
-| Process restart, small screen, text scale, keyboard and failure states | 6, device and widget tests | Pending |
+| Process restart, small screen, text scale, keyboard and failure states | 6, device and widget tests | Pass |
 | Clean checkout, README, CI and recording script | 8, clean checkout and documentation | Pending |
 
 ## Phase 0 environment
@@ -69,3 +69,13 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 - `dart format lib test`, `flutter analyze --no-pub` and `flutter test --no-pub --reporter expanded` passed (23 tests). Tests cover all ten holdings, rounding, sorting tie-breaks, dynamic crossings, unchanged ordering and unrelated metrics, prefill and removal after a full exit.
 - `flutter build apk --debug --target-platform android-x64 --no-pub` passed with the pinned latest SDK and Android template. APK installed, native SQLite created the application database, and device acceptance is next.
 - Next action: device flows, process-restart verification and small-screen regression.
+
+## Phase 6 evidence
+
+- Added a device integration scenario with a dedicated on-disk database and a separate cold-process verification pass. The first Android run reached the picker but checked for the next picker before the previous SQLite mutation had updated the UI. The final test waits for committed UI state and enabled controls.
+- The original automatic software-GPU AVD stalled at the splash screen. A project-local Android 17 x86-64 AVD using the host AMD GPU booted and ran the Flutter integration suite. Original emulator data and global SDK installations were preserved.
+- Added a 320 × 640 widget case at 1.8 text scale with keyboard insets and touch-target checks. The first run exposed Market header overflows, now fixed. The 320 × 640 test and the storage failure retry now pass.
+
+- `dart format --output=none --set-exit-if-changed lib test integration_test`, `flutter analyze --no-pub` and the host suite passed (25 tests).
+- Android 17 x86-64 device integration passed with seed PID 6321. After `adb shell am force-stop com.trading021.trading_021`, the verification run opened the same SQLite database in PID 6477 and restored ordered watchlists, ₹4,86,100.00 cash, two positions and all three orders. The device runs used `flutter test --no-uninstall -d emulator-5554` with the same acceptance ID.
+- Next action: profile all four screens on the host-GPU emulator.

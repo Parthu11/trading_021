@@ -41,37 +41,36 @@ class _TradingAppState extends ConsumerState<TradingApp> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = tradingTheme();
+    final readiness = ref.watch(databaseReadyProvider);
     return MaterialApp.router(
       title: '021 Trading App',
       debugShowCheckedModeBanner: false,
-      theme: theme,
+      theme: tradingTheme(),
       routerConfig: ref.watch(routerProvider),
-      builder: (context, child) => ref
-          .watch(databaseReadyProvider)
-          .when(
-            data: (_) => child!,
-            loading: () => const Scaffold(
-              body: Center(
-                child: CircularProgressIndicator(
-                  semanticsLabel: 'Opening local storage',
-                ),
-              ),
+      builder: (context, child) => readiness.when(
+        skipLoadingOnRefresh: false,
+        data: (_) => child!,
+        loading: () => const Scaffold(
+          body: Center(
+            child: CircularProgressIndicator(
+              semanticsLabel: 'Opening local storage',
             ),
-            error: (_, _) => Scaffold(
-              body: SafeArea(
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: RetryPanel(
-                      message: 'Local storage could not be opened.',
-                      onRetry: () => ref.invalidate(databaseProvider),
-                    ),
-                  ),
+          ),
+        ),
+        error: (_, _) => Scaffold(
+          body: SafeArea(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: RetryPanel(
+                  message: 'Local storage could not be opened.',
+                  onRetry: () => ref.invalidate(databaseProvider),
                 ),
               ),
             ),
           ),
+        ),
+      ),
     );
   }
 }

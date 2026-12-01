@@ -71,9 +71,11 @@ class _MarketHeader extends ConsumerWidget {
               children: [
                 Icon(Icons.circle, color: TradingColors.green, size: 9),
                 SizedBox(width: 7),
-                Text(
-                  'Simulated market',
-                  style: TextStyle(color: TradingColors.muted),
+                Flexible(
+                  child: Text(
+                    'Simulated market',
+                    style: TextStyle(color: TradingColors.muted),
+                  ),
                 ),
               ],
             ),
@@ -114,7 +116,9 @@ class _MarketHeader extends ConsumerWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text('${rate.label} · ${rate.perStock}/s'),
+                          Flexible(
+                            child: Text('${rate.label} · ${rate.perStock}/s'),
+                          ),
                           const SizedBox(width: 4),
                           const Icon(Icons.expand_more, size: 17),
                         ],

@@ -38,6 +38,7 @@ class _NameDialogState extends State<_NameDialog> {
   Widget build(BuildContext context) {
     final creating = widget.list == null;
     return AlertDialog(
+      scrollable: true,
       title: Text(creating ? 'Create watchlist' : 'Rename watchlist'),
       content: Form(
         key: _form,
@@ -69,6 +70,7 @@ Future<bool?> confirmWatchlistDelete(BuildContext context, Watchlist list) =>
     showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: const Text('Delete watchlist?'),
         content: Text('“${list.name}” and its saved stocks will be removed.'),
         actions: [

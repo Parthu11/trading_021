@@ -135,14 +135,17 @@ class _FlashRowState extends State<_FlashRow>
       animation: _flash,
       child: InkWell(
         onTap: widget.onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-          child: Row(
-            children: [
-              Expanded(child: widget.label),
-              const SizedBox(width: 8),
-              Expanded(child: QuoteDetails(quote: widget.quote)),
-            ],
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+            child: Row(
+              children: [
+                Expanded(child: widget.label),
+                const SizedBox(width: 8),
+                Expanded(child: QuoteDetails(quote: widget.quote)),
+              ],
+            ),
           ),
         ),
       ),

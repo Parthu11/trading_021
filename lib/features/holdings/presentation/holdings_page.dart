@@ -108,9 +108,11 @@ class _HoldingsHeader extends ConsumerWidget {
                     color: TradingColors.navy,
                   ),
                   const SizedBox(width: 5),
-                  Text(
-                    'Sort by ${sort.label}',
-                    style: const TextStyle(color: TradingColors.navy),
+                  Flexible(
+                    child: Text(
+                      'Sort by ${sort.label}',
+                      style: const TextStyle(color: TradingColors.navy),
+                    ),
                   ),
                   const SizedBox(width: 4),
                   const Icon(

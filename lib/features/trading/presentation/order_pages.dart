@@ -39,20 +39,44 @@ class OrderHistoryPage extends ConsumerWidget {
                   final order = orders[index];
                   final side = order.side.label;
                   return Surface(
-                    child: ListTile(
+                    child: InkWell(
                       key: ValueKey('order-${order.id}'),
-                      title: Text(
-                        '$side ${order.symbol.ticker}',
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      subtitle: Text(
-                        '${order.quantity} shares · ${_date(order.filledAt)}',
-                      ),
-                      trailing: Text(
-                        formatPaise(order.valuePaise),
-                        style: numberStyle,
-                      ),
                       onTap: () => context.push(orderLocation(order.id)),
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              flex: 3,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '$side ${order.symbol.ticker}',
+                                    style: numberStyle,
+                                  ),
+                                  Text(
+                                    '${order.quantity} shares · ${_date(order.filledAt)}',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              flex: 2,
+                              child: Text(
+                                formatPaise(order.valuePaise),
+                                textAlign: TextAlign.end,
+                                style: numberStyle,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   );
                 },
