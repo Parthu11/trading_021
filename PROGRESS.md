@@ -4,8 +4,8 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 
 - [x] Phase 0 · Pass · Scaffold and baseline on installed stable SDK.
 - [x] Phase 1 · Pass · Architecture, money and database.
-- [ ] Phase 2 · In progress · Market feed and screen.
-- [ ] Phase 3 · Pending · Persistent watchlists.
+- [x] Phase 2 · Pass · Market feed and screen.
+- [ ] Phase 3 · In progress · Persistent watchlists.
 - [ ] Phase 4 · Pending · Atomic market orders.
 - [ ] Phase 5 · Pending · Live holdings.
 - [ ] Phase 6 · Pending · End-to-end regression and restart.
@@ -19,8 +19,8 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 | Watchlist create, rename, delete, empty state, add from ten, duplicates within a list | 3, repository and widget tests | Pending |
 | Ordered restore, reorder binding, durable removal, shared live quotes and no interruption when removed | 3, database reopen and widget tests | Pending |
 | Correct watchlist and holding ticket prefills | 4–6, widget and integration tests | Pending |
-| Ten rows, tick direction, realistic shared feed, rate change and disposal | 2, deterministic tests | Pending |
-| Navigation freshness, unrelated-row isolation and smooth scrolling at 50+ ticks/s | 2, 6–7, widget and profile tests | Pending |
+| Ten rows, tick direction, shared feed, rate change and disposal | 2, provider and widget tests | Pass |
+| Navigation freshness, unrelated-row isolation and smooth scrolling at 50+ ticks/s | 2, 6–7, widget and profile tests | Freshness and isolation pass. Device profile pending. |
 | Live projection, invalid quantities, insufficient cash, oversell and exact fill | 4, domain, repository and widget tests | Pending |
 | Exact wallet, cost basis, partial/full sale, capture, concurrency, rollback, history persistence | 4, repository and restart tests | Pending |
 | Live holdings, exact aggregates and dynamic sorting, tie-breaks, empty state and ten holdings | 5–7, provider, widget and profile tests | Pending |
@@ -42,3 +42,9 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 - `dart run build_runner build`, `dart format lib test`, `flutter analyze --no-pub`, and `flutter test --no-pub --reporter expanded` passed on the installed SDK (6 tests). File reopen, zero cash, deleted lists, foreign keys, rollback, signed rounding, safe quantity parsing and tab navigation exercised.
 - Isolated SDK verified at Flutter 3.50.1 / Dart 3.14.0. First engine precache in progress. The Android baseline Gradle run is installing the plugin's additional SDK platform.
 - Next action: implement one quote feed and localized quote rendering.
+
+## Phase 2 evidence
+
+- Shared app-scoped market scheduler, ten price seeds, normal 1 and stress 6 ticks/s per symbol, current immutable snapshots, selected quote families, lifecycle suspension and localized up/down flashes.
+- `dart format lib test`, `flutter analyze --no-pub` and `flutter test --no-pub --reporter expanded` passed (9 tests). Deterministic tests counted 10 normal and at least 60 stress ticks per simulated second. A widget build counter confirmed the unrelated row stayed at one build.
+- Next action: persist watchlist mutations and connect the picker/reorder UI.

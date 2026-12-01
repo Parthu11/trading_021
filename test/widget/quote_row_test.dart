@@ -1,0 +1,61 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:trading_021/app/theme/trading_theme.dart';
+import 'package:trading_021/features/market/domain/stock.dart';
+import 'package:trading_021/features/market/presentation/market_providers.dart';
+import 'package:trading_021/features/market/presentation/quote_row.dart';
+
+import '../support/manual_market.dart';
+
+void main() {
+  testWidgets('flash follows the last tick and unrelated rows skip builds', (
+    tester,
+  ) async {
+    final market = ManualMarket();
+    addTearDown(market.close);
+    final builds = <StockSymbol, int>{};
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [marketFeedProvider.overrideWithValue(market)],
+        child: MaterialApp(
+          home: Scaffold(
+            body: Column(
+              children: [
+                _BuildCounter(symbol: StockSymbol.reliance, builds: builds),
+                _BuildCounter(symbol: StockSymbol.tcs, builds: builds),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    const stock = StockSymbol.reliance;
+    Color color() => tester
+        .widget<ColoredBox>(find.byKey(const ValueKey('flash-RELIANCE')))
+        .color;
+    expect(color(), Colors.white);
+    market.emit(stock, stock.openPaise + 100);
+    await tester.pump();
+    expect(color(), TradingColors.greenWash);
+    market.emit(stock, stock.openPaise + 50);
+    await tester.pump();
+    expect(color(), TradingColors.redWash);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(color(), Colors.white);
+    expect(builds, {StockSymbol.reliance: 3, StockSymbol.tcs: 1});
+  });
+}
+
+class _BuildCounter extends QuoteRow {
+  const _BuildCounter({required super.symbol, required this.builds});
+
+  final Map<StockSymbol, int> builds;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    builds.update(symbol, (count) => count + 1, ifAbsent: () => 1);
+    return super.build(context, ref);
+  }
+}
