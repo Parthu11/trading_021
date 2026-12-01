@@ -11,7 +11,7 @@ flutter analyze
 flutter test
 ```
 
-All 25 host tests passed on macOS 15.8.1 x86-64. They cover financial bounds and rounding, SQLite initialization and reopen, transaction rollback and concurrency, market isolation and live sorting, and complete widget paths. One test uses a 320 × 640 logical viewport with 1.8× text, keyboard insets and Android tap-target guidelines. The [acceptance matrix](ACCEPTANCE.md) maps each assignment scenario to evidence.
+All 27 host tests passed on macOS 15.8.1 x86-64. They cover financial bounds and rounding, SQLite initialization and reopen, transaction rollback and concurrency, market isolation and live sorting, and complete widget paths. One test uses a 320 × 640 logical viewport with 1.8× text, keyboard insets, text contrast across the four screens and Android tap-target guidelines. The [acceptance matrix](ACCEPTANCE.md) maps each assignment scenario to evidence.
 
 ## Android integration and true restart
 
@@ -33,7 +33,7 @@ flutter test --no-uninstall -d "$device" \\
   integration_test/assignment_test.dart
 ```
 
-Both runs passed on Android 17, API 37 x86-64. The final seed flow ran in PID 4968 and the restore flow ran in PID 5150. The restored fixture had Favorites ordered TCS then RELIANCE, Research containing RELIANCE, ₹4,86,100.00 in cash, two shares each of RELIANCE and TCS, and three orders. The test asserts exact stored values and checks the restored UI.
+Both runs passed on Android 17, API 37 x86-64. The final seed flow ran in PID 6407 and the restore flow ran in PID 6604. The restored fixture had Favorites ordered TCS then RELIANCE, Research containing RELIANCE, ₹4,86,100.00 in cash, two shares each of RELIANCE and TCS, and three orders. The test asserts exact stored values and checks the restored UI.
 
 For a manual check, create a second watchlist, make a buy and partial sale, and note the remaining quantity, cash and order IDs. Force-stop the app, reopen it from the launcher and compare the lists, ticket wallet and history.
 
@@ -41,7 +41,7 @@ For a manual check, create a second watchlist, make a buy and partial sale, and 
 
 [Realtime performance](PERFORMANCE.md) has the reproducible driver command and all measured windows. The driver scrolls Watchlists, Market, Holdings and the ticket for at least 31 seconds per screen at each rate. Its test fixture includes all ten positions and makes a simulated trade at each rate.
 
-The measured emulator sustained more than 60 ticks per second in Stress. Raster timing crossed the 60 Hz budget with both renderer configurations. A physical mobile device is required to confirm the final smoothness criterion on actual hardware.
+Earlier profile runs sustained more than 60 ticks per second in Stress. The revalidation measured 46.24–61.24 ticks per second, with Watchlists below the 50-tick target. Its ticket windows timed submission through confirmation. Raster timing crossed the 60 Hz budget. A physical mobile device is required to confirm the final smoothness criterion on actual hardware.
 
 ## Clean checkout
 

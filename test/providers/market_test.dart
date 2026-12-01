@@ -11,6 +11,36 @@ import '../support/manual_market.dart';
 
 void main() {
   test(
+    'catalog opens exactly the ten assigned symbols at their stated prices',
+    () {
+      final timestamp = DateTime.utc(2026);
+      final snapshot = MarketSnapshot.open(timestamp);
+      final prices = {
+        'RELIANCE': 295470,
+        'TCS': 392860,
+        'INFY': 158620,
+        'HDFCBANK': 163490,
+        'ICICIBANK': 125240,
+        'SBIN': 84030,
+        'ITC': 45675,
+        'LT': 361280,
+        'BHARTIARTL': 116520,
+        'AXISBANK': 109860,
+      };
+      expect(StockSymbol.values.map((stock) => stock.ticker), prices.keys);
+      expect(snapshot.revision, 0);
+      for (final stock in StockSymbol.values) {
+        final opening = prices[stock.ticker]!;
+        final quote = snapshot[stock];
+        expect(quote.pricePaise, opening);
+        expect(quote.previousTickPaise, opening);
+        expect(quote.referenceClosePaise, greaterThan(0));
+        expect(quote.timestamp, timestamp);
+      }
+    },
+  );
+
+  test(
     'all consumers share the quote and only the changed symbol is notified',
     () async {
       final feed = ManualMarket();

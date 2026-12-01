@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,11 +19,12 @@ void main() {
     tester,
   ) async {
     final market = ManualMarket();
+    final ready = Completer<void>();
     addTearDown(market.close);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          databaseReadyProvider.overrideWith((_) async {}),
+          databaseReadyProvider.overrideWith((_) => ready.future),
           marketFeedProvider.overrideWithValue(market),
           accountProvider.overrideWith(
             (_) => Stream.value(AccountSnapshot(initialWalletPaise, const [])),
@@ -31,6 +34,8 @@ void main() {
         child: const TradingApp(),
       ),
     );
+    expect(find.bySemanticsLabel('Opening local storage'), findsOneWidget);
+    ready.complete();
     await tester.pumpAndSettle();
     expect(find.text('No watchlists'), findsOneWidget);
     await tester.tap(find.widgetWithText(NavigationDestination, 'Market'));
@@ -40,6 +45,15 @@ void main() {
     await tester.tap(find.widgetWithText(NavigationDestination, 'Holdings'));
     await tester.pumpAndSettle();
     expect(find.text('No holdings yet'), findsOneWidget);
+    final binding = tester.binding;
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    expect(market.active, false);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    expect(market.active, true);
     const reliance = StockSymbol.reliance;
     market.emit(reliance, reliance.openPaise + 5);
     await tester.tap(find.widgetWithText(NavigationDestination, 'Market'));

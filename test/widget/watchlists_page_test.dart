@@ -96,6 +96,15 @@ void main() {
         find.byKey(const ValueKey('pick-RELIANCE')),
       );
       expect(pickerRow.enabled, false);
+      final pickerScroll = find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.byType(Scrollable),
+      );
+      for (final stock in StockSymbol.values.skip(1)) {
+        final option = find.byKey(ValueKey('pick-${stock.ticker}'));
+        await tester.scrollUntilVisible(option, 75, scrollable: pickerScroll);
+        expect(tester.widget<ListTile>(option).enabled, true);
+      }
       await tap(find.byTooltip('Close stock picker'));
 
       await tap(find.byTooltip('Manage watchlists'));

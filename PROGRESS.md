@@ -9,7 +9,7 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 - [x] Phase 4 · Pass · Atomic market orders.
 - [x] Phase 5 · Pass · Live holdings.
 - [x] Phase 6 · Pass · End-to-end regression and restart.
-- [x] Phase 7 · Profiled · Throughput passes. Emulator raster caveat recorded.
+- [x] Phase 7 · Profiled · Revalidation missed the Watchlists stress target and the emulator frame budget.
 - [x] Phase 8 · Pass · Documentation, screenshots and clean checkout delivered.
 
 ## Acceptance gates
@@ -20,7 +20,7 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 | Ordered restore, reorder binding, durable removal, shared live quotes and no interruption when removed | 3, database reopen and widget tests | Pass |
 | Correct watchlist and holding ticket prefills | 4–6, widget and integration tests | Both widget and Android device prefills pass. |
 | Ten rows, tick direction, shared feed, rate change and disposal | 2, provider and widget tests | Pass |
-| Navigation freshness, unrelated-row isolation and smooth scrolling at 50+ ticks/s | 2, 6–7, widget and profile tests | Freshness, isolation and throughput pass. Emulator raster caveat recorded. |
+| Navigation freshness, unrelated-row isolation and smooth scrolling at 50+ ticks/s | 2, 6–7, widget and profile tests | Freshness and isolation pass. Earlier profiles passed throughput. Watchlists and the frame budget missed their targets in the revalidation. |
 | Live projection, invalid quantities, insufficient cash, oversell and exact fill | 4, domain, repository and widget tests | Pass |
 | Exact wallet, cost basis, partial/full sale, capture, concurrency, rollback, history persistence | 4, repository, provider and database reopen tests | Pass, including Android process restart. |
 | Live holdings, exact aggregates and dynamic sorting, tie-breaks, empty state and ten holdings | 5–7, unit, provider, widget and profile tests | Exact totals, ordering, isolation and full exit pass. Profile recorded live sort changes. |
@@ -99,3 +99,14 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 - README, [testing guide](docs/TESTING.md), [acceptance matrix](docs/ACCEPTANCE.md), [performance results](docs/PERFORMANCE.md), [recording script](docs/WALKTHROUGH.md) and the pinned CI workflow are ready. Local YAML parse and documentation link checks passed.
 - Full Xcode and physical mobile hardware were unavailable for iOS execution and physical-device frame profiling. The emulator raster budget results are recorded.
 - Owner delivery is to publish the local repository, record the walk-through, and submit the public URL and actual video by Friday, 4 December 2026.
+
+## Specification revalidation · 1 December 2026
+
+- Compared the repository copies of AGENTS.md and IMPLEMENTATION_PLAN.md with the supplied files using `cmp`. Each matched. App and delivery requirements were checked against the source and [acceptance matrix](docs/ACCEPTANCE.md).
+- Matched the isolated SDK revision to the official stable Flutter 3.50.1 release with Dart 3.14.0. `flutter pub outdated` reported all direct and development dependencies current. `flutter doctor -v` confirmed the Android emulator and incomplete Xcode installation.
+- Added the explicit immutable `StockDefinition` type and evidence for the exact ten seed prices, every picker option, lifecycle events, reduced motion, loading, text contrast, and an inline retry after an injected SQLite write failure. Formatting, analyzer and all 27 host tests passed.
+- Repeated both Android integration passes. PID 6407 saved the fixture and PID 6604 restored it after a force-stop with exact cash, positions, watchlist order and order history.
+- Updated the profile harness to include submit through confirmation in both ticket timing windows. The Android profile rerun completed.
+- The first revalidation profile build installed and captured a Watchlists window, but severe emulator stalls reduced it to 3.86 normal ticks/s. During diagnosis macOS reported `CPU_Speed_Limit=25`. Restarted the project-local Android guest and reused the compiled APK after the host restarted.
+- Rechecked format, analyzer and all 27 host tests after the host restart. The Android profile driver exported eight windows and passed its functional assertions. Watchlists averaged 46.24 Stress ticks/s. Market, Holdings and Ticket exceeded 50. The 60 Hz frame budget was missed in every window. [Performance results](docs/PERFORMANCE.md)
+- Remaining verification requires a physical mobile device for smoothness and full Xcode for iOS execution. Publication, recording and submission remain owner deliverables.

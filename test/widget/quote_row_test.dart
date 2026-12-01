@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trading_021/app/theme/trading_theme.dart';
+import 'package:trading_021/core/money/money.dart';
 import 'package:trading_021/features/market/domain/stock.dart';
 import 'package:trading_021/features/market/presentation/market_providers.dart';
 import 'package:trading_021/features/market/presentation/quote_row.dart';
@@ -48,6 +49,38 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     expect(color(), Colors.white);
     expect(builds, {StockSymbol.reliance: 3, StockSymbol.tcs: 1});
+  });
+
+  testWidgets('reduced motion keeps the quote live without a tick flash', (
+    tester,
+  ) async {
+    final market = ManualMarket();
+    addTearDown(market.close);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [marketFeedProvider.overrideWithValue(market)],
+        child: MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: child!,
+          ),
+          home: const Scaffold(
+            body: QuoteRow(symbol: StockSymbol.reliance, flashOnTick: true),
+          ),
+        ),
+      ),
+    );
+    const price = 295490;
+    market.emit(StockSymbol.reliance, price);
+    await tester.pump();
+    expect(find.text(formatPaise(price)), findsOneWidget);
+    expect(
+      tester
+          .widget<ColoredBox>(find.byKey(const ValueKey('flash-RELIANCE')))
+          .color,
+      Colors.white,
+    );
+    expect(find.byKey(const ValueKey('tick-direction-RELIANCE')), findsNothing);
   });
 }
 

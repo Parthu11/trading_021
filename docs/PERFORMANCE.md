@@ -40,6 +40,23 @@ A repeat with `--no-enable-impeller` passed the profile test and exported all ei
 
 Stress stayed between 61.51 and 62.21 total ticks/s. Holdings changed sort order 179 times in the stress window. Raster p95 exceeded the emulator budget on each stress screen with this renderer as well. The app keeps Flutter's default renderer.
 
+## Specification revalidation
+
+The updated profile harness measures each ticket through submission and the visible receipt. The first revalidation attempt showed severe emulator stalls and stopped after a normal Watchlists sample of 3.86 ticks/s. During diagnosis macOS reported `CPU_Speed_Limit=25`. The repeat after the host restarted reused the compiled APK with `--no-enable-impeller` and exported all eight windows on the 60 Hz Android 17 x86-64 emulator. The host reported `CPU_Speed_Limit=53` during installation.
+
+| Screen | Rate | Seconds | Ticks/s | Frames | Build p95 ms | Raster p95 ms | Stage over budget | Span over budget |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Watchlists | Normal | 31.56 | 9.57 | 585 | 14.90 | 86.54 | 515 | 582 |
+| Market | Normal | 31.34 | 9.67 | 803 | 15.17 | 65.56 | 616 | 798 |
+| Holdings | Normal | 31.66 | 9.95 | 1094 | 11.13 | 46.74 | 696 | 1075 |
+| Ticket | Normal | 31.78 | 9.97 | 1016 | 9.88 | 45.59 | 639 | 975 |
+| Watchlists | Stress | 31.38 | 46.24 | 995 | 12.74 | 42.49 | 678 | 993 |
+| Market | Stress | 31.49 | 53.41 | 1380 | 10.32 | 33.43 | 634 | 1369 |
+| Holdings | Stress | 31.50 | 61.24 | 1773 | 5.72 | 20.79 | 386 | 1652 |
+| Ticket | Stress | 31.32 | 58.52 | 1433 | 5.48 | 30.02 | 484 | 1230 |
+
+The Stress throughput range was 46.24–61.24 ticks/s. Watchlists missed the 50 ticks/s target in this rerun. Every window recorded frames over the 16.67 ms budget. The harness observed the receipt 176 ms after the submit tap in Normal and 101 ms in Stress. These are input-to-visible-confirmation samples from the emulated in-memory fixture. Physical-device smoothness remains unverified.
+
 ## Reproduce
 
 Use a viewport small enough for all four screens to scroll. The measured AVD used the following commands. The viewport override is only needed when reproducing this benchmark on an emulator with a larger viewport.

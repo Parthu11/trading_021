@@ -1,3 +1,5 @@
+typedef StockDefinition = ({String company, int openPaise, int referencePaise});
+
 enum StockSymbol {
   reliance('RELIANCE', 'Reliance Industries', 295470, 293230),
   tcs('TCS', 'Tata Consultancy Services', 392860, 394640),
@@ -12,15 +14,21 @@ enum StockSymbol {
 
   const StockSymbol(
     this.ticker,
-    this.company,
-    this.openPaise,
-    this.referencePaise,
-  );
+    String company,
+    int openPaise,
+    int referencePaise,
+  ) : definition = (
+        company: company,
+        openPaise: openPaise,
+        referencePaise: referencePaise,
+      );
 
   final String ticker;
-  final String company;
-  final int openPaise;
-  final int referencePaise;
+  final StockDefinition definition;
+
+  String get company => definition.company;
+  int get openPaise => definition.openPaise;
+  int get referencePaise => definition.referencePaise;
 
   static StockSymbol? parse(String? ticker) =>
       values.where((symbol) => symbol.ticker == ticker).firstOrNull;

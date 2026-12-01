@@ -71,9 +71,9 @@ The [Flutter SDK archive](https://docs.flutter.dev/install/archive) lists the st
 
 ## Verification
 
-- A fresh local clone resolved dependencies and launched on Android. Formatting and analysis passed. All 25 host tests passed.
+- A fresh local clone resolved dependencies and launched on Android. Formatting and analysis passed. All 27 host tests passed.
 - Both Android integration runs passed across distinct app processes. The second restored the wallet, holdings, order history and watchlist order from the first.
-- Profile-mode stress testing recorded 61.51–62.33 total ticks per second across two Android renderer runs. The emulator exceeded its raster budget in parts of the runs. Physical-device frame smoothness remains unverified.
+- Earlier profile-mode stress runs reached 61.51–62.33 total ticks per second. The revalidation measured 46.24–61.24 ticks per second and missed the 50-tick target on Watchlists. The emulator exceeded its raster budget. Physical-device frame smoothness remains unverified.
 
 [Testing commands and results](docs/TESTING.md) · [Acceptance matrix](docs/ACCEPTANCE.md) · [Profile data](docs/PERFORMANCE.md) · [Project progress](PROGRESS.md)
 

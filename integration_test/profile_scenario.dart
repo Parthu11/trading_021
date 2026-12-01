@@ -86,10 +86,14 @@ void main() {
       await scenario.resetScroll(_marketKey);
       await scenario.tap(find.text('RELIANCE'));
       await scenario.tap(find.byTooltip('Increase quantity'));
-      results.add(await scenario.measure('Ticket', _ticketKey, rate));
-      await scenario.showSubmit();
-      await scenario.tap(find.byKey(const ValueKey('submit-order')));
-      await scenario.waitFor(find.text('Order filled'));
+      results.add(
+        await scenario.measure(
+          'Ticket',
+          _ticketKey,
+          rate,
+          submit: scenario.submitOrder,
+        ),
+      );
       await scenario.tap(
         find.descendant(
           of: find.widgetWithText(AppBar, 'Order details'),
@@ -149,17 +153,24 @@ class _ProfileScenario {
     await tester.pump();
   }
 
-  Future<void> showSubmit() async {
+  Future<int> submitOrder() async {
     final position = _position(_ticketKey);
     position.jumpTo(position.maxScrollExtent);
     await tester.pump();
+    final submit = find.byKey(const ValueKey('submit-order')).hitTestable();
+    await waitFor(submit);
+    final latency = Stopwatch()..start();
+    await tester.tap(submit);
+    await waitFor(find.text('Order filled'));
+    return latency.elapsedMilliseconds;
   }
 
   Future<Map<String, Object>> measure(
     String screen,
     Key key,
-    MarketRate rate,
-  ) async {
+    MarketRate rate, {
+    Future<int> Function()? submit,
+  }) async {
     await resetScroll(key);
     await tester.pump(const Duration(seconds: 2));
     final feed = container.read(marketFeedProvider);
@@ -179,6 +190,9 @@ class _ProfileScenario {
     final initialTicks = feed.current.revision;
     final from = Timeline.now;
     final stopwatch = Stopwatch()..start();
+    int? confirmationMs;
+    late final int to;
+    late final int ticks;
     try {
       while (stopwatch.elapsed < _window) {
         final bounds = tester.getRect(scroll);
@@ -193,15 +207,16 @@ class _ProfileScenario {
         }
         await tester.pump(const Duration(milliseconds: 280));
       }
-    } finally {
+      if (submit != null) confirmationMs = await submit();
       stopwatch.stop();
+      to = Timeline.now;
+      ticks = feed.current.revision - initialTicks;
+      // Timing batches arrive asynchronously in profile mode.
+      await tester.pump(const Duration(milliseconds: 1100));
+    } finally {
       order?.close();
+      SchedulerBinding.instance.removeTimingsCallback(collect);
     }
-    final to = Timeline.now;
-    final ticks = feed.current.revision - initialTicks;
-    // Timing batches arrive asynchronously in profile mode.
-    await tester.pump(const Duration(milliseconds: 1100));
-    SchedulerBinding.instance.removeTimingsCallback(collect);
     final measured = timings.where((frame) {
       final time = frame.timestampInMicroseconds(FramePhase.vsyncStart);
       return time >= from && time <= to;
@@ -225,6 +240,7 @@ class _ProfileScenario {
       'frames': measured.length,
       'scroll_gestures': gestures,
       'sort_changes': orderingChanges,
+      'submit_to_confirmation_ms': ?confirmationMs,
       'build_ms': _statistics(measured.map((frame) => frame.buildDuration)),
       'raster_ms': _statistics(measured.map((frame) => frame.rasterDuration)),
       'over_budget_stage': measured

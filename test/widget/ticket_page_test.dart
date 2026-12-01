@@ -69,6 +69,19 @@ void main() {
         findsOneWidget,
       );
       await tap(find.widgetWithText(FilledButton, 'Buy'));
+      await db.customStatement(
+        "CREATE TEMP TRIGGER block_fill BEFORE INSERT ON orders "
+        "BEGIN SELECT RAISE(ABORT, 'test write failure'); END",
+      );
+      await tap(submit);
+      expect(
+        find.text('Could not save the order. Please try again.'),
+        findsOneWidget,
+      );
+      expect(find.text(formatPaise(initialWalletPaise)), findsOneWidget);
+      expect(find.text('Order filled'), findsNothing);
+      expect(tester.widget<FilledButton>(submit).onPressed, isNotNull);
+      await db.customStatement('DROP TRIGGER block_fill');
       await tap(submit);
 
       expect(find.text('Order filled'), findsOneWidget);

@@ -66,19 +66,34 @@ void main() {
         expect(target.hitTestable(), findsOneWidget);
       }
 
-      final semantics = tester.ensureSemantics();
-      try {
-        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      } finally {
-        semantics.dispose();
+      Future<void> checkAccessibility({bool includeTargets = false}) async {
+        final semantics = tester.ensureSemantics();
+        try {
+          if (includeTargets) {
+            await expectLater(
+              tester,
+              meetsGuideline(labeledTapTargetGuideline),
+            );
+            await expectLater(
+              tester,
+              meetsGuideline(androidTapTargetGuideline),
+            );
+          }
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+        } finally {
+          semantics.dispose();
+        }
       }
+
+      await checkAccessibility(includeTargets: true);
       await tester.tap(find.widgetWithText(NavigationDestination, 'Market'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+      await checkAccessibility();
       await tester.tap(find.widgetWithText(NavigationDestination, 'Holdings'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+      await checkAccessibility();
       final sort = find.byTooltip('Sort holdings');
       final holdingsScroll = find
           .descendant(
@@ -99,6 +114,7 @@ void main() {
       await reveal(holding, holdingsScroll);
       await tester.tap(holding);
       await tester.pumpAndSettle();
+      await checkAccessibility();
       final quantity = find.byKey(const ValueKey('order-quantity'));
       final scrollable = find
           .descendant(
