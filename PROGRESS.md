@@ -1,0 +1,36 @@
+# 021 Trading App progress
+
+AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone gates. The visual reference is the supplied flutter_trading_app_ui_showcase.png. This standalone repository was created beside the unrelated, dirty job-agent repository.
+
+- [x] Phase 0 · Pass · Scaffold and baseline on installed stable SDK.
+- [ ] Phase 1 · In progress · Architecture, money and database.
+- [ ] Phase 2 · Pending · Market feed and screen.
+- [ ] Phase 3 · Pending · Persistent watchlists.
+- [ ] Phase 4 · Pending · Atomic market orders.
+- [ ] Phase 5 · Pending · Live holdings.
+- [ ] Phase 6 · Pending · End-to-end regression and restart.
+- [ ] Phase 7 · Pending · Profile evidence and UI polish.
+- [ ] Phase 8 · Pending · Documentation and delivery.
+
+## Acceptance gates
+
+| Gate | Phase and planned evidence | Status |
+| --- | --- | --- |
+| Watchlist create, rename, delete, empty state, add from ten, duplicates within a list | 3, repository and widget tests | Pending |
+| Ordered restore, reorder binding, durable removal, shared live quotes and no interruption when removed | 3, database reopen and widget tests | Pending |
+| Correct watchlist and holding ticket prefills | 4–6, widget and integration tests | Pending |
+| Ten rows, tick direction, realistic shared feed, rate change and disposal | 2, deterministic tests | Pending |
+| Navigation freshness, unrelated-row isolation and smooth scrolling at 50+ ticks/s | 2, 6–7, widget and profile tests | Pending |
+| Live projection, invalid quantities, insufficient cash, oversell and exact fill | 4, domain, repository and widget tests | Pending |
+| Exact wallet, cost basis, partial/full sale, capture, concurrency, rollback, history persistence | 4, repository and restart tests | Pending |
+| Live holdings, exact aggregates and dynamic sorting, tie-breaks, empty state and ten holdings | 5–7, provider, widget and profile tests | Pending |
+| Process restart, small screen, text scale, keyboard and failure states | 6, device and widget tests | Pending |
+| Clean checkout, README, CI and recording script | 8, clean checkout and documentation | Pending |
+
+## Phase 0 environment
+
+- Existing Flutter 3.47.8 / Dart 3.13.7 reported by absolute path. The official macOS release manifest identifies Flutter 3.50.1 / Dart 3.14.0 as stable. Installing an isolated checkout under the assignment repository.
+- Existing doctor sees Android Studio and SDK, with command-line tools missing and license discovery incomplete. No full Xcode or CocoaPods. The installed Android API 37 emulator is available for attempted Android verification.
+- Flutter 3.47.8 scaffold generated for Android/iOS. `flutter pub add`, `flutter pub get` and `flutter pub outdated` ran. Direct packages: Riverpod 3.5.0, go_router 18.1.5, Drift 2.35.4, drift_flutter 0.3.1, intl 0.20.3, drift_dev 2.35.3, build_runner 2.17.1, flutter_lints 6.0.0. The lockfile captures transitive constraints.
+- `dart format lib test`, `flutter analyze --no-pub` and `flutter test --no-pub --reporter expanded` passed (1 scaffold smoke test). The Android API 37 x86-64 emulator booted at 60 Hz. Android build tooling downloads and isolated Flutter 3.50.1 installation continue during Phase 1.
+- Next action: implement the shell, exact money primitives and Drift schema.
