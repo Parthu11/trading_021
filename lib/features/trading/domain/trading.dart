@@ -32,7 +32,16 @@ final class AccountSnapshot {
 }
 
 abstract interface class TradingRepository {
+  Future<TradeOrder> execute(TradeRequest request);
   Stream<AccountSnapshot> watchAccount();
   Stream<List<TradeOrder>> watchOrders();
   Future<TradeOrder?> findOrder(int id);
 }
+
+typedef TradeRequest = ({
+  StockSymbol symbol,
+  TradeSide side,
+  int quantity,
+  int pricePaise,
+  DateTime filledAt,
+});

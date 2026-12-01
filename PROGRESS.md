@@ -6,8 +6,8 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 - [x] Phase 1 · Pass · Architecture, money and database.
 - [x] Phase 2 · Pass · Market feed and screen.
 - [x] Phase 3 · Pass · Persistent watchlists.
-- [ ] Phase 4 · In progress · Atomic market orders.
-- [ ] Phase 5 · Pending · Live holdings.
+- [x] Phase 4 · Pass · Atomic market orders.
+- [ ] Phase 5 · In progress · Live holdings.
 - [ ] Phase 6 · Pending · End-to-end regression and restart.
 - [ ] Phase 7 · Pending · Profile evidence and UI polish.
 - [ ] Phase 8 · Pending · Documentation and delivery.
@@ -18,11 +18,11 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 | --- | --- | --- |
 | Watchlist create, rename, delete, empty state, add from ten, duplicates within a list | 3, repository and widget tests | Pass |
 | Ordered restore, reorder binding, durable removal, shared live quotes and no interruption when removed | 3, database reopen and widget tests | Pass |
-| Correct watchlist and holding ticket prefills | 4–6, widget and integration tests | Pending |
+| Correct watchlist and holding ticket prefills | 4–6, widget and integration tests | Watchlist prefill pass. Holdings prefill pending. |
 | Ten rows, tick direction, shared feed, rate change and disposal | 2, provider and widget tests | Pass |
 | Navigation freshness, unrelated-row isolation and smooth scrolling at 50+ ticks/s | 2, 6–7, widget and profile tests | Freshness and isolation pass. Device profile pending. |
-| Live projection, invalid quantities, insufficient cash, oversell and exact fill | 4, domain, repository and widget tests | Pending |
-| Exact wallet, cost basis, partial/full sale, capture, concurrency, rollback, history persistence | 4, repository and restart tests | Pending |
+| Live projection, invalid quantities, insufficient cash, oversell and exact fill | 4, domain, repository and widget tests | Pass |
+| Exact wallet, cost basis, partial/full sale, capture, concurrency, rollback, history persistence | 4, repository, provider and database reopen tests | Pass. Device process restart pending. |
 | Live holdings, exact aggregates and dynamic sorting, tie-breaks, empty state and ten holdings | 5–7, provider, widget and profile tests | Pending |
 | Process restart, small screen, text scale, keyboard and failure states | 6, device and widget tests | Pending |
 | Clean checkout, README, CI and recording script | 8, clean checkout and documentation | Pending |
@@ -55,3 +55,10 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 - Migrated to the official Material UI 1.12.0 package on Flutter 3.50.1 and aligned Android with its generated Gradle 9.5.0, AGP 9.3.1 and Kotlin 2.4.20 template. `flutter pub upgrade` and `flutter pub outdated` found all direct and development packages current. The lock now resolves SQLite 3.9.2.
 - `flutter pub get`, `dart format lib test`, `flutter analyze --no-pub` and `flutter test --no-pub --reporter expanded` passed on 3.50.1 (11 tests). The earlier SDK built its debug APK. Latest-SDK Android rebuild is underway with updated Gradle.
 - Next action: execute orders at immutable captured quotes and build the live ticket.
+
+## Phase 4 evidence
+
+- The Buy/Sell ticket displays a live quote and estimate. It captures one authoritative feed price per accepted tap and executes wallet, position and order changes in one SQLite transaction. Confirmation uses the committed record and history is readable.
+- `dart format lib test`, `flutter analyze --no-pub` and `flutter test --no-pub --reporter expanded` passed (19 tests). Coverage includes exact-cash ₹0.30 purchase, large values, invalid inputs, oversell, weighted basis, partial and full exits, rollback with an injected insert failure, competing orders, double-submit suppression, immutable execution quotes and file reopen.
+- Removed a generated Gradle diagnostic report accidentally staged with the Android template update. The earlier report contained no home or project paths. The build output directory is now ignored.
+- Next action: derive holdings and aggregate in one quote revision.

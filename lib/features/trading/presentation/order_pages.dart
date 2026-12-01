@@ -1,10 +1,13 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../app/routes.dart';
+import '../../../app/theme/trading_theme.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/screen_widgets.dart';
-import '../../../app/routes.dart';
+import '../domain/trading.dart';
 import 'trading_providers.dart';
 
 class OrderHistoryPage extends ConsumerWidget {
@@ -17,31 +20,55 @@ class OrderHistoryPage extends ConsumerWidget {
       child: ref
           .watch(ordersProvider)
           .when(
-            data: (orders) => ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                if (orders.isEmpty)
-                  const EmptyPanel(
+            data: (orders) {
+              if (orders.isEmpty) {
+                return const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: EmptyPanel(
                     icon: Icons.receipt_long_outlined,
                     title: 'No orders yet',
                     message: 'Your filled simulated orders will appear here.',
                   ),
-                for (final order in orders)
-                  ListTile(
-                    title: Text('${order.side.label} ${order.symbol.ticker}'),
-                    subtitle: Text('${order.quantity} shares'),
-                    trailing: Text(formatPaise(order.valuePaise)),
-                    onTap: () => context.push(orderLocation(order.id)),
-                  ),
-              ],
-            ),
+                );
+              }
+              return ListView.separated(
+                padding: const EdgeInsets.all(16),
+                itemCount: orders.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 6),
+                itemBuilder: (context, index) {
+                  final order = orders[index];
+                  final side = order.side.label;
+                  return Surface(
+                    child: ListTile(
+                      key: ValueKey('order-${order.id}'),
+                      title: Text(
+                        '$side ${order.symbol.ticker}',
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      subtitle: Text(
+                        '${order.quantity} shares · ${_date(order.filledAt)}',
+                      ),
+                      trailing: Text(
+                        formatPaise(order.valuePaise),
+                        style: numberStyle,
+                      ),
+                      onTap: () => context.push(orderLocation(order.id)),
+                    ),
+                  );
+                },
+              );
+            },
             error: (_, _) => Center(
               child: RetryPanel(
                 message: 'Order history could not be loaded.',
                 onRetry: () => ref.invalidate(ordersProvider),
               ),
             ),
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const Center(
+              child: CircularProgressIndicator(
+                semanticsLabel: 'Loading order history',
+              ),
+            ),
           ),
     ),
   );
@@ -68,25 +95,8 @@ class OrderPage extends ConsumerWidget {
                     title: 'Order unavailable',
                     message: 'This order could not be found in local history.',
                   )
-                else ...[
-                  ScreenTitle('${order.side.label} ${order.symbol.ticker}'),
-                  ListTile(
-                    title: const Text('Filled quantity'),
-                    trailing: Text('${order.quantity}'),
-                  ),
-                  ListTile(
-                    title: const Text('Execution price'),
-                    trailing: Text(formatPaise(order.pricePaise)),
-                  ),
-                  ListTile(
-                    title: const Text('Order value'),
-                    trailing: Text(formatPaise(order.valuePaise)),
-                  ),
-                  ListTile(
-                    title: const Text('Wallet after fill'),
-                    trailing: Text(formatPaise(order.balancePaise)),
-                  ),
-                ],
+                else
+                  _FillReceipt(order: order),
               ],
             ),
             error: (_, _) => Center(
@@ -95,8 +105,99 @@ class OrderPage extends ConsumerWidget {
                 onRetry: () => ref.invalidate(orderProvider(id)),
               ),
             ),
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const Center(
+              child: CircularProgressIndicator(semanticsLabel: 'Loading order'),
+            ),
           ),
     ),
   );
 }
+
+class _FillReceipt extends StatelessWidget {
+  const _FillReceipt({required this.order});
+
+  final TradeOrder order;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Surface(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            children: [
+              const Icon(
+                Icons.check_circle_rounded,
+                color: TradingColors.green,
+                size: 40,
+              ),
+              const SizedBox(height: 10),
+              const ScreenTitle('Order filled'),
+              const SizedBox(height: 6),
+              Text(
+                '${order.side.label} ${order.symbol.ticker}',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Simulated market order #${order.id}',
+                style: const TextStyle(color: TradingColors.muted),
+              ),
+              const SizedBox(height: 18),
+              const Divider(),
+              _ReceiptLine(
+                label: 'Filled quantity',
+                value: '${order.quantity}',
+              ),
+              _ReceiptLine(
+                label: 'Execution price',
+                value: formatPaise(order.pricePaise),
+              ),
+              _ReceiptLine(
+                label: 'Order value',
+                value: formatPaise(order.valuePaise),
+              ),
+              _ReceiptLine(
+                label: 'Wallet after fill',
+                value: formatPaise(order.balancePaise),
+              ),
+              _ReceiptLine(label: 'Filled at', value: _date(order.filledAt)),
+            ],
+          ),
+        ),
+      ),
+      const SizedBox(height: 16),
+      FilledButton(
+        onPressed: () => context.go('/holdings'),
+        child: const Text('View holdings'),
+      ),
+      if (context.canPop())
+        TextButton(onPressed: () => context.pop(), child: const Text('Back')),
+    ],
+  );
+}
+
+class _ReceiptLine extends StatelessWidget {
+  const _ReceiptLine({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 9),
+    child: Row(
+      children: [
+        Expanded(child: Text(label)),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(value, textAlign: TextAlign.end, style: numberStyle),
+        ),
+      ],
+    ),
+  );
+}
+
+String _date(DateTime timestamp) =>
+    DateFormat('d MMM yyyy, HH:mm:ss', 'en_US').format(timestamp.toLocal());
