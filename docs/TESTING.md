@@ -49,4 +49,4 @@ A fresh local clone of application commit `c3001e3` passed `flutter pub get` and
 
 ## Platform notes
 
-The development Mac had Apple's command-line tools and lacked a full Xcode installation. Android build, launch, integration testing and profiling ran through the locally configured SDK and emulator.
+Android build, launch, integration testing and profiling ran through the locally configured SDK and emulator. The later Android Studio device check verified that Flutter 3.50.1 listed the Android emulator and a booted iOS 18.6 simulator. Xcode 16.4 was available for that check. The iOS launch remains unverified.

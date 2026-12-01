@@ -110,3 +110,9 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 - The first revalidation profile build installed and captured a Watchlists window, but severe emulator stalls reduced it to 3.86 normal ticks/s. During diagnosis macOS reported `CPU_Speed_Limit=25`. Restarted the project-local Android guest and reused the compiled APK after the host restarted.
 - Rechecked format, analyzer and all 27 host tests after the host restart. The Android profile driver exported eight windows and passed its functional assertions. Watchlists averaged 46.24 Stress ticks/s. Market, Holdings and Ticket exceeded 50. The 60 Hz frame budget was missed in every window. [Performance results](docs/PERFORMANCE.md)
 - Remaining verification requires a physical mobile device for smoothness and full Xcode for iOS execution. Publication, recording and submission remain owner deliverables.
+
+## Android Studio device check · 1 December 2026
+
+- Updated this checkout's ignored Android Studio settings from Flutter 3.47.8 to the project-local 3.50.1 and restarted its Flutter device service. Kept this project's Android run configuration on the project-local Android SDK.
+- Flutter listed the running Android emulator and an iOS 18.6 simulator with Xcode 16.4. The Android debug APK rebuilt successfully. The emulator's ADB transport stayed visible, but shell calls timed out during the new deployment. Earlier Android launches and integration results are recorded above.
+- Xcode stalled while its Interface Builder tools waited for the iOS simulator. The build targeted iPhone 16 Plus, which had shut down by the time the build was interrupted. The replacement iPhone 16 Pro simulator was booted and accepted a `simctl spawn` probe. An app launch on iOS is still open.
