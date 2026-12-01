@@ -39,9 +39,12 @@ void main() {
     market.emit(stock, stock.openPaise + 100);
     await tester.pump();
     expect(color(), TradingColors.greenWash);
+    final lastTick = find.byKey(const ValueKey('tick-direction-RELIANCE'));
+    expect(tester.widget<Icon>(lastTick).icon, Icons.arrow_drop_up_rounded);
     market.emit(stock, stock.openPaise + 50);
     await tester.pump();
     expect(color(), TradingColors.redWash);
+    expect(tester.widget<Icon>(lastTick).icon, Icons.arrow_drop_down_rounded);
     await tester.pump(const Duration(milliseconds: 200));
     expect(color(), Colors.white);
     expect(builds, {StockSymbol.reliance: 3, StockSymbol.tcs: 1});
@@ -49,7 +52,8 @@ void main() {
 }
 
 class _BuildCounter extends QuoteRow {
-  const _BuildCounter({required super.symbol, required this.builds});
+  const _BuildCounter({required super.symbol, required this.builds})
+    : super(flashOnTick: true);
 
   final Map<StockSymbol, int> builds;
 

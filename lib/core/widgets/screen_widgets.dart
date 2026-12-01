@@ -30,7 +30,6 @@ class Surface extends StatelessWidget {
       side: const BorderSide(color: TradingColors.line),
       borderRadius: BorderRadius.circular(16),
     ),
-    clipBehavior: Clip.antiAlias,
     child: child,
   );
 }

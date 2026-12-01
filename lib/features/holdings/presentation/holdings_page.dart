@@ -139,6 +139,7 @@ class _HoldingsRows extends ConsumerWidget {
     final symbols = ref.watch(holdingOrderProvider).symbols;
     return SliverList.separated(
       itemCount: symbols.length,
+      addRepaintBoundaries: false,
       findItemIndexCallback: (key) {
         if (key is! ValueKey<StockSymbol>) return null;
         final index = symbols.indexOf(key.value);

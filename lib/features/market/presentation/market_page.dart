@@ -26,11 +26,13 @@ class MarketPage extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         sliver: SliverList.separated(
           itemCount: StockSymbol.values.length,
+          addRepaintBoundaries: false,
           itemBuilder: (_, index) {
             final stock = StockSymbol.values[index];
             return QuoteRow(
               key: ValueKey(stock),
               symbol: stock,
+              flashOnTick: true,
               onTap: () => context.push(ticketLocation(stock)),
             );
           },

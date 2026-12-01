@@ -9,8 +9,8 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 - [x] Phase 4 · Pass · Atomic market orders.
 - [x] Phase 5 · Pass · Live holdings.
 - [x] Phase 6 · Pass · End-to-end regression and restart.
-- [ ] Phase 7 · In progress · Profile evidence and UI polish.
-- [ ] Phase 8 · Pending · Documentation and delivery.
+- [x] Phase 7 · Profiled · Throughput passes. Emulator raster caveat recorded.
+- [ ] Phase 8 · In progress · Documentation and delivery.
 
 ## Acceptance gates
 
@@ -20,10 +20,10 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 | Ordered restore, reorder binding, durable removal, shared live quotes and no interruption when removed | 3, database reopen and widget tests | Pass |
 | Correct watchlist and holding ticket prefills | 4–6, widget and integration tests | Both widget and Android device prefills pass. |
 | Ten rows, tick direction, shared feed, rate change and disposal | 2, provider and widget tests | Pass |
-| Navigation freshness, unrelated-row isolation and smooth scrolling at 50+ ticks/s | 2, 6–7, widget and profile tests | Freshness and isolation pass. Device profile pending. |
+| Navigation freshness, unrelated-row isolation and smooth scrolling at 50+ ticks/s | 2, 6–7, widget and profile tests | Freshness, isolation and throughput pass. Emulator raster caveat recorded. |
 | Live projection, invalid quantities, insufficient cash, oversell and exact fill | 4, domain, repository and widget tests | Pass |
 | Exact wallet, cost basis, partial/full sale, capture, concurrency, rollback, history persistence | 4, repository, provider and database reopen tests | Pass, including Android process restart. |
-| Live holdings, exact aggregates and dynamic sorting, tie-breaks, empty state and ten holdings | 5–7, unit, provider, widget and profile tests | Exact totals, ordering, isolation and full exit pass. Device profile pending. |
+| Live holdings, exact aggregates and dynamic sorting, tie-breaks, empty state and ten holdings | 5–7, unit, provider, widget and profile tests | Exact totals, ordering, isolation and full exit pass. Profile recorded live sort changes. |
 | Process restart, small screen, text scale, keyboard and failure states | 6, device and widget tests | Pass |
 | Clean checkout, README, CI and recording script | 8, clean checkout and documentation | Pending |
 
@@ -79,3 +79,15 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 - `dart format --output=none --set-exit-if-changed lib test integration_test`, `flutter analyze --no-pub` and the host suite passed (25 tests).
 - Android 17 x86-64 device integration passed with seed PID 6321. After `adb shell am force-stop com.trading021.trading_021`, the verification run opened the same SQLite database in PID 6477 and restored ordered watchlists, ₹4,86,100.00 cash, two positions and all three orders. The device runs used `flutter test --no-uninstall -d emulator-5554` with the same acceptance ID.
 - Next action: profile all four screens on the host-GPU emulator.
+
+## Phase 7 evidence
+
+- Added a per-tick directional arrow to accompany the local chart-color flash. Daily change remains independently signed. The widget test checks both directions and unrelated-row build isolation.
+- Added a profile-only integration harness. It seeds ten holdings through the real ledger, measures each of the four screens for at least 31 seconds at both rates with scrolling, and submits a real simulated order in each run. It collects frame timings and observed ticks from the production feed.
+- Android profile ran on the project-local host-GPU AVD. Its viewport was 900 × 1680 px at 420 dpi so each screen has content to scroll.
+- The first profile pass captured four normal-rate windows, then its back-button finder matched both pages during a transition. The finder now targets the receipt app bar. The normal baseline showed Watchlists and Market over the raster budget. The second run uses a short fixed-color Market flash with a single expiration rebuild, live values without flashing on Watchlists and Ticket, and fewer row layers/clips. The analyzer and 25 host tests pass on those changes.
+
+- Eight default-renderer profile windows captured 62.07–62.33 stress ticks per second. After measurement, the Android System UI ANR coincided with test teardown stalling. The harness now disposes its provider container before closing SQLite.
+- The alternate-renderer repeat completed and exported all eight windows, sustaining 61.51–62.21 stress ticks per second. Both renderers exceeded the emulator raster frame budget during some work. The throughput gate passed. Smoothness on physical hardware remains unverified. Full frame data is summarized in [PERFORMANCE.md](docs/PERFORMANCE.md).
+- Added the official Cupertino icon font for the Material stack's adaptive widgets after the profile APK tree shaker flagged the missing font. `flutter pub outdated` reports all direct and dev packages up to date. Final format check, analyzer and 25 host tests passed.
+- Next action: create delivery documentation and verify a fresh checkout.
