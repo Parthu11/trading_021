@@ -6,6 +6,8 @@ import 'package:trading_021/core/database/database_providers.dart';
 import 'package:trading_021/core/money/money.dart';
 import 'package:trading_021/features/market/domain/stock.dart';
 import 'package:trading_021/features/market/presentation/market_providers.dart';
+import 'package:trading_021/features/trading/domain/trading.dart';
+import 'package:trading_021/features/trading/presentation/trading_providers.dart';
 import 'package:trading_021/features/watchlists/presentation/watchlist_providers.dart';
 
 import '../support/manual_market.dart';
@@ -21,6 +23,9 @@ void main() {
         overrides: [
           databaseReadyProvider.overrideWith((_) async {}),
           marketFeedProvider.overrideWithValue(market),
+          accountProvider.overrideWith(
+            (_) => Stream.value(AccountSnapshot(initialWalletPaise, const [])),
+          ),
           watchlistsProvider.overrideWith((_) => Stream.value(const [])),
         ],
         child: const TradingApp(),

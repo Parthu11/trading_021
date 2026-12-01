@@ -7,8 +7,8 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 - [x] Phase 2 · Pass · Market feed and screen.
 - [x] Phase 3 · Pass · Persistent watchlists.
 - [x] Phase 4 · Pass · Atomic market orders.
-- [ ] Phase 5 · In progress · Live holdings.
-- [ ] Phase 6 · Pending · End-to-end regression and restart.
+- [x] Phase 5 · Pass · Live holdings.
+- [ ] Phase 6 · In progress · End-to-end regression and restart.
 - [ ] Phase 7 · Pending · Profile evidence and UI polish.
 - [ ] Phase 8 · Pending · Documentation and delivery.
 
@@ -18,12 +18,12 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 | --- | --- | --- |
 | Watchlist create, rename, delete, empty state, add from ten, duplicates within a list | 3, repository and widget tests | Pass |
 | Ordered restore, reorder binding, durable removal, shared live quotes and no interruption when removed | 3, database reopen and widget tests | Pass |
-| Correct watchlist and holding ticket prefills | 4–6, widget and integration tests | Watchlist prefill pass. Holdings prefill pending. |
+| Correct watchlist and holding ticket prefills | 4–6, widget and integration tests | Both widget prefills pass. Device checks pending. |
 | Ten rows, tick direction, shared feed, rate change and disposal | 2, provider and widget tests | Pass |
 | Navigation freshness, unrelated-row isolation and smooth scrolling at 50+ ticks/s | 2, 6–7, widget and profile tests | Freshness and isolation pass. Device profile pending. |
 | Live projection, invalid quantities, insufficient cash, oversell and exact fill | 4, domain, repository and widget tests | Pass |
 | Exact wallet, cost basis, partial/full sale, capture, concurrency, rollback, history persistence | 4, repository, provider and database reopen tests | Pass. Device process restart pending. |
-| Live holdings, exact aggregates and dynamic sorting, tie-breaks, empty state and ten holdings | 5–7, provider, widget and profile tests | Pending |
+| Live holdings, exact aggregates and dynamic sorting, tie-breaks, empty state and ten holdings | 5–7, unit, provider, widget and profile tests | Exact totals, ordering, isolation and full exit pass. Device profile pending. |
 | Process restart, small screen, text scale, keyboard and failure states | 6, device and widget tests | Pending |
 | Clean checkout, README, CI and recording script | 8, clean checkout and documentation | Pending |
 
@@ -62,3 +62,10 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 - `dart format lib test`, `flutter analyze --no-pub` and `flutter test --no-pub --reporter expanded` passed (19 tests). Coverage includes exact-cash ₹0.30 purchase, large values, invalid inputs, oversell, weighted basis, partial and full exits, rollback with an injected insert failure, competing orders, double-submit suppression, immutable execution quotes and file reopen.
 - Removed a generated Gradle diagnostic report accidentally staged with the Android template update. The earlier report contained no home or project paths. The build output directory is now ignored.
 - Next action: derive holdings and aggregate in one quote revision.
+
+## Phase 5 evidence
+
+- Holdings display exact invested/current value and P&L, weighted average, LTP and sortable positions. A single immutable projection feeds rows and summary. Row updates are selected by symbol, and identical sorted symbol sequences do not rebuild the sliver. A holding opens a Sell-prefilled ticket.
+- `dart format lib test`, `flutter analyze --no-pub` and `flutter test --no-pub --reporter expanded` passed (23 tests). Tests cover all ten holdings, rounding, sorting tie-breaks, dynamic crossings, unchanged ordering and unrelated metrics, prefill and removal after a full exit.
+- `flutter build apk --debug --target-platform android-x64 --no-pub` passed with the pinned latest SDK and Android template. APK installed, native SQLite created the application database, and device acceptance is next.
+- Next action: device flows, process-restart verification and small-screen regression.
