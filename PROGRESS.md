@@ -3,8 +3,8 @@
 AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone gates. The visual reference is the supplied flutter_trading_app_ui_showcase.png. This standalone repository was created beside the unrelated, dirty job-agent repository.
 
 - [x] Phase 0 · Pass · Scaffold and baseline on installed stable SDK.
-- [ ] Phase 1 · In progress · Architecture, money and database.
-- [ ] Phase 2 · Pending · Market feed and screen.
+- [x] Phase 1 · Pass · Architecture, money and database.
+- [ ] Phase 2 · In progress · Market feed and screen.
 - [ ] Phase 3 · Pending · Persistent watchlists.
 - [ ] Phase 4 · Pending · Atomic market orders.
 - [ ] Phase 5 · Pending · Live holdings.
@@ -34,3 +34,11 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 - Flutter 3.47.8 scaffold generated for Android/iOS. `flutter pub add`, `flutter pub get` and `flutter pub outdated` ran. Direct packages: Riverpod 3.5.0, go_router 18.1.5, Drift 2.35.4, drift_flutter 0.3.1, intl 0.20.3, drift_dev 2.35.3, build_runner 2.17.1, flutter_lints 6.0.0. The lockfile captures transitive constraints.
 - `dart format lib test`, `flutter analyze --no-pub` and `flutter test --no-pub --reporter expanded` passed (1 scaffold smoke test). The Android API 37 x86-64 emulator booted at 60 Hz. Android build tooling downloads and isolated Flutter 3.50.1 installation continue during Phase 1.
 - Next action: implement the shell, exact money primitives and Drift schema.
+
+## Phase 1 evidence
+
+- Implemented the Material 3 shell, nested tab navigation, validated route parameters and retryable local storage initialization.
+- Drift schema version 1 creates wallet, positions, orders, watchlists and ordered memberships. Local repository reads already use typed data and a coherent wallet/holdings query. Generated Dart source is committed.
+- `dart run build_runner build`, `dart format lib test`, `flutter analyze --no-pub`, and `flutter test --no-pub --reporter expanded` passed on the installed SDK (6 tests). File reopen, zero cash, deleted lists, foreign keys, rollback, signed rounding, safe quantity parsing and tab navigation exercised.
+- Isolated SDK verified at Flutter 3.50.1 / Dart 3.14.0. First engine precache in progress. The Android baseline Gradle run is installing the plugin's additional SDK platform.
+- Next action: implement one quote feed and localized quote rendering.
