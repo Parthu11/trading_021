@@ -18,8 +18,8 @@ Drift's generated source and the application lockfile are checked in. The app cr
 
 - **Watchlists** create, rename and delete lists. Add from the ten available stocks, drag to reorder, remove entries and tap a row to trade. List names, membership and order survive restart.
 - **Market** streams ten stocks from a shared simulation. A brief highlight beside the last price shows the latest tick. The separate Day change column measures movement from the simulated previous close. The rate menu offers Normal at about one tick per stock per second and Stress at about six.
-- **Buy and Sell** open from a stock row in Watchlists, Market or Holdings. The ticket shows a live price and estimated value. The app checks cash or held shares at submission, commits the market order, then shows the exact fill and cash balance. Order history is available from the app bar.
-- **Holdings** show quantity, weighted average cost, LTP, current value and unrealized gain or loss. Filter to gainers or losers and sort by P&L, symbol or current value. The summary covers the full portfolio and uses the same quote snapshot as the rows and filter counts. A holding opens its ticket on Sell.
+- **Buy and Sell** open from a stock row in Watchlists or Holdings. The ticket shows a live price and estimated value. The app checks cash or held shares at submission, commits the market order, then shows the exact fill and cash balance. Order history is available from the app bar.
+- **Holdings** show quantity, weighted average cost, LTP, current value and unrealized gain or loss. Sort by P&L, symbol or current value. The summary covers the full portfolio and uses the same quote snapshot as the rows. A holding opens its ticket on Sell.
 
 The catalogue contains RELIANCE, TCS, INFY, HDFCBANK, ICICIBANK, SBIN, ITC, LT, BHARTIARTL and AXISBANK. A new installation starts with ₹5,00,000.00, an empty Favorites list and no positions or orders. List selection, rate, sort and simulated quote state start from their defaults on a fresh launch.
 

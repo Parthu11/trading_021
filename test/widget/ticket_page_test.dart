@@ -8,6 +8,7 @@ import 'package:trading_021/core/database/database_providers.dart';
 import 'package:trading_021/core/money/money.dart';
 import 'package:trading_021/features/market/domain/stock.dart';
 import 'package:trading_021/features/market/presentation/market_providers.dart';
+import 'package:trading_021/features/watchlists/data/sqlite_watchlists.dart';
 
 import '../support/manual_market.dart';
 
@@ -18,7 +19,12 @@ void main() {
       final db = AppDatabase(NativeDatabase.memory());
       final market = ManualMarket();
       addTearDown(market.close);
-      await tester.runAsync(db.initialize);
+      const reliance = StockSymbol.reliance;
+      await tester.runAsync(() async {
+        final lists = SqliteWatchlists(db);
+        final favorites = (await lists.watchLists().first).single;
+        await lists.add(favorites.id, reliance);
+      });
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -36,7 +42,6 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      await tap(find.widgetWithText(NavigationDestination, 'Market'));
       await tap(find.text('RELIANCE'));
       expect(find.text('Buy / Sell'), findsOneWidget);
       final quantity = find.byKey(const ValueKey('order-quantity'));
@@ -45,7 +50,6 @@ void main() {
 
       await tester.enterText(quantity, '3');
       await tester.pump();
-      const reliance = StockSymbol.reliance;
       const price = 295700;
       market.emit(reliance, price);
       await tester.pumpAndSettle();
@@ -97,7 +101,7 @@ void main() {
       await tap(find.byType(BackButton));
       expect(
         tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-        1,
+        0,
       );
       expect(find.text(formatPaise(price + 10)), findsOneWidget);
       await tap(find.byTooltip('Order history'));

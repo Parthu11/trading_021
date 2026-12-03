@@ -84,56 +84,43 @@ class _HoldingsHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sort = ref.watch(holdingsSortProvider);
-    final selected = ref.watch(holdingsFilterProvider);
-    final counts = ref.watch(holdingsFilterCountsProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          spacing: 5,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            for (final filter in HoldingsFilter.values)
-              ChoiceChip(
-                label: Text(
-                  '${filter.label} (${switch (filter) {
-                    HoldingsFilter.all => counts.all,
-                    HoldingsFilter.gainers => counts.gainers,
-                    HoldingsFilter.losers => counts.losers,
-                  }})',
-                ),
-                showCheckmark: false,
-                selected: filter == selected,
-                selectedColor: TradingColors.blueWash,
-                labelStyle: TextStyle(
-                  color: filter == selected
-                      ? TradingColors.blue
-                      : TradingColors.ink,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0,
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 3),
-                shape: const StadiumBorder(),
-                side: const BorderSide(color: TradingColors.line),
-                onSelected: (_) =>
-                    ref.read(holdingsFilterProvider.notifier).select(filter),
-              ),
-            PopupMenuButton<HoldingsSort>(
-              tooltip: 'Sort holdings',
-              initialValue: sort,
-              onSelected: ref.read(holdingsSortProvider.notifier).changeSort,
-              itemBuilder: (_) => [
-                for (final option in HoldingsSort.values)
-                  PopupMenuItem(value: option, child: Text(option.label)),
-              ],
-              icon: const Icon(
-                Icons.swap_vert_rounded,
-                color: TradingColors.navy,
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: PopupMenuButton<HoldingsSort>(
+            tooltip: 'Sort holdings',
+            initialValue: sort,
+            onSelected: ref.read(holdingsSortProvider.notifier).changeSort,
+            itemBuilder: (_) => [
+              for (final option in HoldingsSort.values)
+                PopupMenuItem(value: option, child: Text(option.label)),
+            ],
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.swap_vert_rounded,
+                    color: TradingColors.navy,
+                  ),
+                  const SizedBox(width: 5),
+                  Flexible(
+                    child: Text(
+                      'Sort by ${sort.label}',
+                      style: const TextStyle(color: TradingColors.navy),
+                    ),
+                  ),
+                  const Icon(
+                    Icons.expand_more_rounded,
+                    color: TradingColors.navy,
+                  ),
+                ],
               ),
             ),
-          ],
+          ),
         ),
         const HoldingColumnLabels(),
       ],
@@ -147,15 +134,6 @@ class _HoldingsRows extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final symbols = ref.watch(holdingOrderProvider).symbols;
-    if (symbols.isEmpty) {
-      return const SliverToBoxAdapter(
-        child: EmptyPanel(
-          icon: Icons.filter_list_rounded,
-          title: 'No matching holdings',
-          message: 'Choose All to see every open position.',
-        ),
-      );
-    }
     return SliverList.separated(
       itemCount: symbols.length,
       addRepaintBoundaries: false,

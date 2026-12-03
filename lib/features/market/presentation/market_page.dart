@@ -1,9 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../app/routes.dart';
 import '../../../app/theme/trading_theme.dart';
 import '../../../core/widgets/screen_widgets.dart';
 import '../domain/quote.dart';
@@ -40,7 +38,6 @@ class MarketPage extends StatelessWidget {
                 symbol: stock,
                 flashOnTick: true,
                 marketColumns: true,
-                onTap: () => context.push(ticketLocation(stock)),
               ),
             );
           },

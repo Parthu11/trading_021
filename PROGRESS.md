@@ -120,8 +120,8 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 ## UI reference pass · 3 December 2026
 
 - Rechecked both supplied assignment documents against the repository copies. Confirmed Flutter 3.50.1, Dart 3.14.0 and the direct packages against Flutter's stable release manifest and pub.dev. Kept the existing SDK and dependency lockfile.
-- Compared all four screens with the reference. Updated quote columns, watchlist grouping, navigation, ticket controls and holdings layout. Added live All, Gainers and Losers filters.
+- Compared all four screens with the reference. Updated quote columns, watchlist grouping, navigation, ticket controls and holdings layout.
 - Replaced full-row flashes with a 180 ms highlight and direction arrow at the last price. Added a separate Day change heading so it stays clear when the latest move and the day change have different signs.
 - Kept order submission and inline validation visible when the ticket scrolls. Checked the 320 × 640 viewport at 1.8× text scale, keyboard insets, touch targets and contrast.
-- The formatting check, `flutter analyze --no-pub`, all 27 host tests and a separate seeded visual render passed. Reviewed and updated all four app previews in the README. The Android emulator retry is in progress. Physical-device frame timing and execution of this revision on iOS remain open.
-- Removed the optional Trade tab after owner feedback. Watchlists, Market and Holdings remain the only tabs. A stock row opens its Buy/Sell ticket and Back returns to the calling screen.
+- The three-tab revision passed formatting, analyzer, all 27 host tests and seeded visual review. Android end-to-end ran in PID 5274 and the force-stop restore passed in PID 6703.
+- At the owner's request, removed the optional Trade tab, optional Market-to-ticket shortcut, and mockup-only holdings filters. The required Watchlists and Holdings stock rows open the Buy/Sell ticket. Formatting, analyzer, all 27 host tests, and the seeded visual render passed on the revised scope. Regenerated all four previews. Android acceptance and restart checks are in progress. Physical-device frame timing and execution of this revision on iOS remain open.

@@ -82,8 +82,8 @@ void main() {
       results.add(await scenario.measure('Market', _marketKey, rate));
       await scenario.tab('Holdings');
       results.add(await scenario.measure('Holdings', _holdingsKey, rate));
-      await scenario.tab('Market');
-      await scenario.resetScroll(_marketKey);
+      await scenario.tab('Watchlists');
+      await scenario.resetScroll(_watchlistKey);
       await scenario.tap(find.text('RELIANCE'));
       await scenario.tap(find.byTooltip('Increase quantity'));
       results.add(

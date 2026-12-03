@@ -48,17 +48,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Live Market'), findsOneWidget);
     expect(find.text('RELIANCE'), findsOneWidget);
-    await tester.tap(find.text('TCS'));
-    await tester.pumpAndSettle();
-    expect(find.text('Buy / Sell'), findsOneWidget);
-    expect(find.text('TCS'), findsOneWidget);
-    expect(
-      tester.widget<Text>(find.byKey(const ValueKey('order-projection'))).data,
-      formatPaise(StockSymbol.tcs.openPaise),
-    );
-    await tester.tap(find.byType(BackButton));
-    await tester.pumpAndSettle();
-    expect(find.text('Live Market'), findsOneWidget);
     await tester.tap(find.widgetWithText(NavigationDestination, 'Holdings'));
     await tester.pumpAndSettle();
     expect(find.text('No holdings yet'), findsOneWidget);

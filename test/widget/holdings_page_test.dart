@@ -71,21 +71,6 @@ void main() {
         tester.widget<Text>(find.byKey(const ValueKey('portfolio-pnl'))).data,
         '+₹0.40',
       );
-      await tap(find.text('Gainers (1)'));
-      expect(first, findsNothing);
-      expect(second, findsOneWidget);
-      market.emit(tcs, tcs.openPaise - 20);
-      await tester.pumpAndSettle();
-      expect(find.text('Gainers (0)'), findsOneWidget);
-      expect(find.text('No matching holdings'), findsOneWidget);
-      await tap(find.text('Losers (1)'));
-      expect(second, findsOneWidget);
-      expect(first, findsNothing);
-      market.emit(tcs, tcs.openPaise + 20);
-      await tester.pumpAndSettle();
-      await tap(find.text('All (2)'));
-      expect(first, findsOneWidget);
-      expect(second, findsOneWidget);
 
       await tap(find.byTooltip('Sort holdings'));
       await tap(find.text('Symbol'));
