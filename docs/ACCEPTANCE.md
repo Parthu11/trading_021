@@ -9,6 +9,7 @@ The host suite runs with `flutter test`. Tests with a controllable feed use the 
 | Dragged or removed memberships remain in order on reopening. Deleted lists remove their memberships. | `test/unit/watchlists_test.dart`, `test/widget/watchlists_page_test.dart` | Pass |
 | Live quotes remain bound to their symbol after reorder. The same stock in two lists shares its quote, and removing one row leaves the other live. | `test/widget/watchlists_page_test.dart`, `test/providers/market_test.dart` | Pass |
 | Watchlist and holding taps prefill the correct stock. Holdings default to Sell. | `test/widget/watchlists_page_test.dart`, `test/widget/holdings_page_test.dart` | Pass |
+| All ten Market rows open the matching Buy/Sell ticket with its live price. Back returns to Market. | `test/widget/app_test.dart` | Pass |
 | The bottom navigation contains Watchlists, Market and Holdings. | `test/widget/app_test.dart` | Pass |
 | The ten assigned symbols open at their specified prices and update in place. The last-price highlight uses tick direction. Day change uses the reference close. | `test/providers/market_test.dart`, `test/widget/quote_row_test.dart` | Pass |
 | Switching rates preserves one scheduler. Pause and disposal stop ticks. The latest quote returns after navigation and unrelated rows skip builds. Reduced motion keeps quotes live. | `test/providers/market_test.dart`, `test/widget/app_test.dart`, `test/widget/quote_row_test.dart` | Pass |

@@ -9,13 +9,14 @@ import 'package:trading_021/core/money/money.dart';
 import 'package:trading_021/features/market/domain/stock.dart';
 import 'package:trading_021/features/market/presentation/market_providers.dart';
 import 'package:trading_021/features/trading/domain/trading.dart';
+import 'package:trading_021/features/trading/presentation/ticket_page.dart';
 import 'package:trading_021/features/trading/presentation/trading_providers.dart';
 import 'package:trading_021/features/watchlists/presentation/watchlist_providers.dart';
 
 import '../support/manual_market.dart';
 
 void main() {
-  testWidgets('shell uses real tab routes and exposes empty views', (
+  testWidgets('the three-tab shell opens a ticket for every Market stock', (
     tester,
   ) async {
     final market = ManualMarket();
@@ -47,7 +48,36 @@ void main() {
     await tester.tap(find.widgetWithText(NavigationDestination, 'Market'));
     await tester.pumpAndSettle();
     expect(find.text('Live Market'), findsOneWidget);
-    expect(find.text('RELIANCE'), findsOneWidget);
+    final marketScroll = find.descendant(
+      of: find.byKey(const PageStorageKey('market-scroll')),
+      matching: find.byType(Scrollable),
+    );
+    for (final stock in StockSymbol.values) {
+      final row = find.byKey(ValueKey(stock));
+      await tester.scrollUntilVisible(row, 100, scrollable: marketScroll);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(find.text('Buy / Sell'), findsOneWidget);
+      expect(tester.widget<TicketPage>(find.byType(TicketPage)).symbol, stock);
+      expect(find.widgetWithText(FilledButton, 'Buy'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Sell'), findsOneWidget);
+      expect(
+        tester
+            .widget<Text>(find.byKey(const ValueKey('order-projection')))
+            .data,
+        formatPaise(stock.openPaise),
+      );
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Buy / Sell'), findsNothing);
+      expect(marketScroll, findsOneWidget);
+    }
+    const reliance = StockSymbol.reliance;
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey(reliance)),
+      -100,
+      scrollable: marketScroll,
+    );
     await tester.tap(find.widgetWithText(NavigationDestination, 'Holdings'));
     await tester.pumpAndSettle();
     expect(find.text('No holdings yet'), findsOneWidget);
@@ -61,7 +91,6 @@ void main() {
     binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     expect(market.active, true);
-    const reliance = StockSymbol.reliance;
     market.emit(reliance, reliance.openPaise + 5);
     await tester.tap(find.widgetWithText(NavigationDestination, 'Market'));
     await tester.pumpAndSettle();

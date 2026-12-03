@@ -132,3 +132,8 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 
 - Ran `flutter pub get && flutter run` from a fresh local clone of `fa523f9` and selected iPhone 16 Pro in Flutter's device prompt. The app launched and displayed live simulated quotes. No project-specific configuration or code generation was needed. Confirmed Flutter 3.50.1 and Dart 3.14.0 against the official stable release manifest.
 - The source is committed locally. This checkout has no GitHub remote configured, so a public repository link remains a delivery item.
+
+## Live Market ticket entry
+
+- Rechecked the supplied AGENTS.md and implementation plan against the repository and acceptance matrix. Their copies match the supplied files. Enabled the Market-row ticket entry described in AGENTS.md §7 after the owner requested it. Watchlists, Market and Holdings are the three tabs.
+- The Market row uses the existing Buy/Sell route. All 27 host tests passed, including opening the correct ticket for each of the ten Market rows and returning to Market. Rebuilt and launched on the iPhone 16 Pro simulator. The Android Market-origin order and restart checks are running.

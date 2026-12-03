@@ -259,9 +259,10 @@ class _Flows {
 
     await tab('Market');
     expect(find.text('Simulated market'), findsOneWidget);
-    await waitFor(find.text('TCS'));
-    await tab('Watchlists');
     await tap(find.text('TCS'));
+    await tap(find.widgetWithText(FilledButton, 'Sell'));
+    expect(find.text('Available to sell'), findsOneWidget);
+    await tap(find.widgetWithText(FilledButton, 'Buy'));
     await stepQuantity(1);
     await place();
     await waitFor(find.text('Buy TCS'));
