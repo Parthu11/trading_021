@@ -20,7 +20,7 @@ The host suite runs with `flutter test`. Tests with a controllable feed use the 
 | Holdings show all metrics. Summary and row values agree on the same revision, including with all ten holdings. | `test/unit/portfolio_test.dart`, `test/providers/portfolio_test.dart` | Pass |
 | Default P&L order follows price crossings. Symbol and current value sorts use deterministic tie-breaks. Unchanged order and unrelated metrics avoid notifications. | `test/unit/portfolio_test.dart`, `test/providers/portfolio_test.dart`, `test/widget/holdings_page_test.dart` | Pass |
 | Small screen, large text, contrast, labeled touch targets, keyboard insets, storage loading and startup retry. | `test/widget/accessibility_test.dart`, `test/widget/app_test.dart` | Pass |
-| Device end-to-end and force-stop/process restart with both watchlists, cash, positions and history retained. | `integration_test/assignment_test.dart` with the same test database across two launches, PIDs 6407 and 6604 with force-stop between them | Pass |
+| Device end-to-end and force-stop/process restart with both watchlists, cash, positions and history retained. | `integration_test/assignment_test.dart` with the same test database across two launches, PIDs 7804 and 8414 with force-stop between them | Pass |
 | Profile-mode throughput and frame budget during scrolling at normal and stress tick rates, including all ten holdings. | [Device profile measurements](PERFORMANCE.md) | Earlier runs passed throughput. The revalidation averaged 46.24 ticks/s on Watchlists. The emulator missed the frame budget. Physical-device smoothness is unverified. |
 
 ## Specification cross-check

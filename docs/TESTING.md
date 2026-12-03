@@ -35,6 +35,8 @@ flutter test --no-uninstall -d "$device" \\
 
 Both runs passed on Android 17, API 37 x86-64. The final seed flow ran in PID 6407 and the restore flow ran in PID 6604. The restored fixture had Favorites ordered TCS then RELIANCE, Research containing RELIANCE, ₹4,86,100.00 in cash, two shares each of RELIANCE and TCS, and three orders. The test asserts exact stored values and checks the restored UI.
 
+The required-only UI revision repeated both checks with run ID `required_20261203`. PID 7804 seeded the fixture and PID 8414 restored it after a force-stop. Both passed, with trading entered from Watchlists and Holdings.
+
 For a manual check, create a second watchlist, make a buy and partial sale, and note the remaining quantity, cash and order IDs. Force-stop the app, reopen it from the launcher and compare the lists, ticket wallet and history.
 
 ## Profile mode
