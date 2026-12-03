@@ -127,3 +127,8 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 - At the owner's request, removed the optional Trade tab, optional Market-to-ticket shortcut, and mockup-only holdings filters. The required Watchlists and Holdings stock rows open the Buy/Sell ticket. Formatting, analyzer, all 27 host tests, and the seeded visual render passed on the revised scope. Regenerated all four previews.
 - Android end-to-end and force-stop restore passed on the final scope. PID 7804 created the fixture and PID 8414 restored its exact cash, positions, watchlist order and history. Physical-device frame timing remains open.
 - Rebuilt and launched the current revision on iPhone 16 Pro with iOS 18.6. Visually verified Watchlists, Market and Holdings in the bottom navigation.
+
+## Reviewer run check · 3 December 2026
+
+- Ran `flutter pub get && flutter run` from a fresh local clone of `fa523f9` and selected iPhone 16 Pro in Flutter's device prompt. The app launched and displayed live simulated quotes. No project-specific configuration or code generation was needed. Confirmed Flutter 3.50.1 and Dart 3.14.0 against the official stable release manifest.
+- The source is committed locally. This checkout has no GitHub remote configured, so a public repository link remains a delivery item.

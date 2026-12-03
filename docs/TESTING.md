@@ -49,6 +49,8 @@ Earlier profile runs sustained more than 60 ticks per second in Stress. The reva
 
 A fresh local clone of application commit `c3001e3` passed `flutter pub get` and `flutter run --no-resident -d emulator-5554`. The app launched to Favorites. Using the Android keyboard, a manual order for two RELIANCE shares filled at ₹2,956.17 per share, for ₹5,912.34 total and an exact remaining balance of ₹4,94,087.66. The current README previews use a separate seeded fixture with the actual app widgets.
 
+A fresh local clone of `fa523f9` passed the exact README command `flutter pub get && flutter run` on Flutter 3.50.1 stable and Dart 3.14.0. Selected iPhone 16 Pro at Flutter's device prompt. The app built and launched with three tabs and live quotes. The clone's tracked files stayed clean, including `pubspec.lock`.
+
 ## Platform notes
 
 Android build, launch, integration testing and profiling ran through the locally configured SDK and emulator. `flutter run --no-resident --no-pub -d <ios-simulator-id>` built and launched the final scope on iPhone 16 Pro with iOS 18.6 and Xcode 16.4. Visual inspection confirmed the three tabs and live price updates on Market.
