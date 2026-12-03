@@ -12,7 +12,7 @@ flutter pub get && flutter run
 
 In Android Studio, set **Settings → Languages & Frameworks → Flutter → Flutter SDK path** to your Flutter 3.50.1 installation. If you installed the SDK inside this checkout, select the `.flutter-sdk` directory. Start a mobile emulator or simulator, then select it from the Flutter device menu beside `main.dart`. If the menu still shows an old device list after the SDK change, use **Restart Flutter Daemon** in that menu.
 
-Drift's generated source and the application lockfile are checked in. The app creates its SQLite file on first launch. Android was built and exercised on API 37. Flutter discovered an iOS 18.6 simulator with Xcode 16.4. The iOS app launch remains unverified.
+Drift's generated source and the application lockfile are checked in. The app creates its SQLite file on first launch. Android was built and exercised on API 37. The current app launched on the iPhone 16 Pro simulator with iOS 18.6 and Xcode 16.4.
 
 ## Features
 

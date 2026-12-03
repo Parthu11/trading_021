@@ -51,4 +51,4 @@ A fresh local clone of application commit `c3001e3` passed `flutter pub get` and
 
 ## Platform notes
 
-Android build, launch, integration testing and profiling ran through the locally configured SDK and emulator. The later Android Studio device check verified that Flutter 3.50.1 listed the Android emulator and a booted iOS 18.6 simulator. Xcode 16.4 was available for that check. The iOS launch remains unverified.
+Android build, launch, integration testing and profiling ran through the locally configured SDK and emulator. `flutter run --no-resident --no-pub -d <ios-simulator-id>` built and launched the final scope on iPhone 16 Pro with iOS 18.6 and Xcode 16.4. Visual inspection confirmed the three tabs and live price updates on Market.
