@@ -136,4 +136,5 @@ AGENTS.md defines acceptance. IMPLEMENTATION_PLAN.md defines the nine milestone 
 ## Live Market ticket entry
 
 - Rechecked the supplied AGENTS.md and implementation plan against the repository and acceptance matrix. Their copies match the supplied files. Enabled the Market-row ticket entry described in AGENTS.md §7 after the owner requested it. Watchlists, Market and Holdings are the three tabs.
-- The Market row uses the existing Buy/Sell route. All 27 host tests passed, including opening the correct ticket for each of the ten Market rows and returning to Market. Rebuilt and launched on the iPhone 16 Pro simulator. The Android Market-origin order and restart checks are running.
+- Formatting, static analysis and all 27 host tests passed. Each of the ten Market rows opened the matching live Buy/Sell ticket and returned to Market on Back. Rebuilt and launched on the iPhone 16 Pro simulator.
+- Android acceptance passed after opening TCS from Market, selecting Sell and switching to Buy to place the order. PID 2874 created the fixture and PID 3850 restored the saved watchlists, wallet, holdings and history after a force-stop. Physical-device frame timing and public delivery remain open.

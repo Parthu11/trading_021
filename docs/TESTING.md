@@ -37,6 +37,8 @@ Both runs passed on Android 17, API 37 x86-64. The final seed flow ran in PID 64
 
 The required-only UI revision repeated both checks with run ID `required_20261203`. PID 7804 seeded the fixture and PID 8414 restored it after a force-stop. Both passed, with trading entered from Watchlists and Holdings.
 
+The Market-entry revision repeated both checks with run ID `market_ticket_20261203`. PID 2874 opened TCS from Market and switched between Sell and Buy before committing the order. PID 3850 restored the fixture after a force-stop. Both passed.
+
 For a manual check, create a second watchlist, make a buy and partial sale, and note the remaining quantity, cash and order IDs. Force-stop the app, reopen it from the launcher and compare the lists, ticket wallet and history.
 
 ## Profile mode
