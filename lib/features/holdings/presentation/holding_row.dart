@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/routes.dart';
 import '../../../app/theme/trading_theme.dart';
 import '../../../core/money/money.dart';
-import '../../../core/widgets/screen_widgets.dart';
 import '../../market/domain/stock.dart';
 import '../../trading/domain/trading.dart';
 import '../domain/portfolio.dart';
@@ -22,34 +21,44 @@ class HoldingColumnLabels extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       if (!_usesColumns(context, constraints)) return const SizedBox.shrink();
-      const labelStyle = TextStyle(color: TradingColors.muted, fontSize: 12);
-      return const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-        child: Row(
-          children: [
-            Expanded(
-              flex: 4,
-              child: Text('Symbol\nQty · Avg. cost', style: labelStyle),
-            ),
-            SizedBox(width: 6),
-            Expanded(
-              flex: 3,
-              child: Text(
-                'LTP\nCurrent value',
-                style: labelStyle,
-                textAlign: TextAlign.end,
+      const labelStyle = TextStyle(
+        color: TradingColors.ink,
+        fontSize: 12,
+        letterSpacing: 0,
+      );
+      return const DecoratedBox(
+        decoration: BoxDecoration(
+          color: TradingColors.neutralWash,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
+        ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          child: Row(
+            children: [
+              Expanded(
+                flex: 4,
+                child: Text('Symbol\nQty · Avg. cost', style: labelStyle),
               ),
-            ),
-            SizedBox(width: 6),
-            Expanded(
-              flex: 3,
-              child: Text(
-                'P&L\n(%)',
-                style: labelStyle,
-                textAlign: TextAlign.end,
+              SizedBox(width: 6),
+              Expanded(
+                flex: 3,
+                child: Text(
+                  'LTP\nCurrent value',
+                  style: labelStyle,
+                  textAlign: TextAlign.end,
+                ),
               ),
-            ),
-          ],
+              SizedBox(width: 6),
+              Expanded(
+                flex: 3,
+                child: Text(
+                  'P&L\n(%)',
+                  style: labelStyle,
+                  textAlign: TextAlign.end,
+                ),
+              ),
+            ],
+          ),
         ),
       );
     },
@@ -65,13 +74,14 @@ class HoldingRow extends ConsumerWidget {
     final metrics = ref.watch(holdingMetricsProvider(symbol));
     if (metrics == null) return const SizedBox.shrink();
     return RepaintBoundary(
-      child: Surface(
+      child: Material(
+        color: Colors.white,
         child: InkWell(
           onTap: () =>
               context.push(ticketLocation(symbol, side: TradeSide.sell)),
           child: LayoutBuilder(
             builder: (context, constraints) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
               child: _usesColumns(context, constraints)
                   ? _Columns(metrics: metrics)
                   : _Stacked(metrics: metrics),
@@ -116,7 +126,8 @@ class _Columns extends StatelessWidget {
           flex: 3,
           child: _Metric(
             primary: formatPaise(metrics.pnlPaise, signed: true),
-            secondary: formatPercent(metrics.pnlHundredths, signed: true),
+            secondary:
+                '(${formatPercent(metrics.pnlHundredths, signed: true)})',
             color: pnlColor,
             alignEnd: true,
           ),
@@ -183,7 +194,11 @@ class _Metric extends StatelessWidget {
     children: [
       Text(
         primary,
-        style: numberStyle.copyWith(color: color),
+        style: numberStyle.copyWith(
+          color: color,
+          fontSize: 14,
+          letterSpacing: 0,
+        ),
         textAlign: alignEnd ? TextAlign.end : TextAlign.start,
       ),
       Text(

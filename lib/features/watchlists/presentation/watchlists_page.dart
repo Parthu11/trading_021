@@ -91,7 +91,8 @@ class _WatchlistsContent extends ConsumerWidget {
               foregroundColor: Colors.white,
               backgroundColor: TradingColors.navy,
               shape: const CircleBorder(),
-              child: const Icon(Icons.add_rounded),
+              elevation: 3,
+              child: const Icon(Icons.add_rounded, size: 28),
             ),
       body: CustomScrollView(
         key: const PageStorageKey('watchlist-scroll'),
@@ -144,6 +145,15 @@ class _WatchlistsContent extends ConsumerWidget {
                                 label: Text(list.name),
                                 selected: list.id == selected?.id,
                                 selectedColor: TradingColors.navy,
+                                backgroundColor: TradingColors.neutralWash,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                side: BorderSide.none,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 9,
+                                ),
                                 labelStyle: TextStyle(
                                   color: list.id == selected?.id
                                       ? Colors.white
@@ -204,7 +214,7 @@ class _WatchlistsContent extends ConsumerWidget {
             )
           else
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 78),
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 78),
               sliver: SliverReorderableList(
                 key: ValueKey(selected!.id),
                 itemCount: symbols.length,
@@ -219,6 +229,7 @@ class _WatchlistsContent extends ConsumerWidget {
                     key: ValueKey(stock),
                     index: index,
                     stock: stock,
+                    isLast: index == symbols.length - 1,
                     saving: state.saving,
                     onRemove: () => controller.remove(selected.id, stock),
                   );
@@ -236,47 +247,64 @@ class _WatchlistRow extends StatelessWidget {
     required super.key,
     required this.index,
     required this.stock,
+    required this.isLast,
     required this.saving,
     required this.onRemove,
   });
 
   final int index;
   final StockSymbol stock;
+  final bool isLast;
   final bool saving;
   final VoidCallback onRemove;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 1),
-    child: Surface(
-      child: Row(
-        children: [
-          ReorderableDragStartListener(
-            key: ValueKey('drag-${stock.ticker}'),
-            index: index,
-            enabled: !saving,
-            child: Tooltip(
-              message: 'Drag to reorder ${stock.ticker}',
-              child: const SizedBox(
-                width: 48,
-                height: 48,
-                child: Icon(Icons.drag_indicator, color: TradingColors.muted),
+  Widget build(BuildContext context) => Material(
+    color: Colors.white,
+    borderRadius: BorderRadius.vertical(
+      top: index == 0 ? const Radius.circular(16) : Radius.zero,
+      bottom: isLast ? const Radius.circular(16) : Radius.zero,
+    ),
+    child: Column(
+      children: [
+        Row(
+          children: [
+            ReorderableDragStartListener(
+              key: ValueKey('drag-${stock.ticker}'),
+              index: index,
+              enabled: !saving,
+              child: Tooltip(
+                message: 'Drag to reorder ${stock.ticker}',
+                child: const SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: Icon(
+                    Icons.drag_indicator,
+                    color: TradingColors.muted,
+                    size: 21,
+                  ),
+                ),
               ),
             ),
-          ),
-          Expanded(
-            child: QuoteRow(
-              symbol: stock,
-              onTap: () => context.push(ticketLocation(stock)),
+            Expanded(
+              child: QuoteRow(
+                symbol: stock,
+                padding: const EdgeInsets.symmetric(
+                  vertical: 13,
+                  horizontal: 1,
+                ),
+                onTap: () => context.push(ticketLocation(stock)),
+              ),
             ),
-          ),
-          IconButton(
-            tooltip: 'Remove ${stock.ticker}',
-            onPressed: saving ? null : onRemove,
-            icon: const Icon(Icons.delete_outline_rounded, size: 20),
-          ),
-        ],
-      ),
+            IconButton(
+              tooltip: 'Remove ${stock.ticker}',
+              onPressed: saving ? null : onRemove,
+              icon: const Icon(Icons.delete_outline_rounded, size: 20),
+            ),
+          ],
+        ),
+        if (!isLast) const Divider(indent: 10, endIndent: 10),
+      ],
     ),
   );
 }

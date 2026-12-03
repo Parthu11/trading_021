@@ -45,7 +45,7 @@ Earlier profile runs sustained more than 60 ticks per second in Stress. The reva
 
 ## Clean checkout
 
-A fresh local clone of application commit `c3001e3` passed `flutter pub get` and `flutter run --no-resident -d emulator-5554`. The app launched to Favorites. Using the Android keyboard, a manual order for two RELIANCE shares filled at ₹2,956.17 per share, for ₹5,912.34 total and an exact remaining balance of ₹4,94,087.66. The README screenshots came from this build.
+A fresh local clone of application commit `c3001e3` passed `flutter pub get` and `flutter run --no-resident -d emulator-5554`. The app launched to Favorites. Using the Android keyboard, a manual order for two RELIANCE shares filled at ₹2,956.17 per share, for ₹5,912.34 total and an exact remaining balance of ₹4,94,087.66. The current README previews use a separate seeded fixture with the actual app widgets.
 
 ## Platform notes
 

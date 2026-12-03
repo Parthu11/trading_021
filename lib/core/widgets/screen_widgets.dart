@@ -12,8 +12,11 @@ class ScreenTitle extends StatelessWidget {
     header: true,
     child: Text(
       text,
-      style: Theme.of(context).textTheme.headlineMedium
-          ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.9),
+      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+        fontSize: 27,
+        fontWeight: FontWeight.w800,
+        letterSpacing: -0.8,
+      ),
     ),
   );
 }

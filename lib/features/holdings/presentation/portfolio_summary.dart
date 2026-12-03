@@ -20,15 +20,15 @@ class PortfolioSummary extends ConsumerWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF3158A6), Color(0xFF102C63)],
+          colors: [Color(0xFF3159AE), Color(0xFF132D68), Color(0xFF0C275F)],
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 13, 16, 15),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -50,7 +50,7 @@ class PortfolioSummary extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             const Text('Total P&L', style: TextStyle(color: Color(0xFFDDE8FF))),
             Wrap(
               spacing: 8,
@@ -86,7 +86,11 @@ class _TotalValue extends StatelessWidget {
       const SizedBox(height: 3),
       Text(
         value,
-        style: numberStyle.copyWith(color: Colors.white, fontSize: 16),
+        style: numberStyle.copyWith(
+          color: Colors.white,
+          fontSize: 18,
+          letterSpacing: 0,
+        ),
       ),
     ],
   );

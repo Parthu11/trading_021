@@ -45,6 +45,22 @@ void main() {
     await tester.tap(find.widgetWithText(NavigationDestination, 'Holdings'));
     await tester.pumpAndSettle();
     expect(find.text('No holdings yet'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Trade'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a stock'), findsOneWidget);
+    await tester.tap(find.text('TCS'));
+    await tester.pumpAndSettle();
+    expect(find.text('Buy / Sell'), findsOneWidget);
+    expect(find.text('TCS'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('order-projection'))).data,
+      formatPaise(StockSymbol.tcs.openPaise),
+    );
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a stock'), findsOneWidget);
+
     final binding = tester.binding;
     binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);

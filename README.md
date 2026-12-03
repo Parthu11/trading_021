@@ -17,18 +17,20 @@ Drift's generated source and the application lockfile are checked in. The app cr
 ## Features
 
 - **Watchlists** create, rename and delete lists. Add from the ten available stocks, drag to reorder, remove entries and tap a row to trade. List names, membership and order survive restart.
-- **Market** streams ten stocks from a shared simulation. Directional flashes show the latest tick and signed changes show movement from the simulated previous close. The rate menu offers Normal at about one tick per stock per second and Stress at about six.
-- **Buy and Sell** show a live price and estimated value. The app checks cash or held shares at submission, commits the market order, then shows the exact fill and cash balance. Order history is available from the app bar.
-- **Holdings** show quantity, weighted average cost, LTP, current value and unrealized gain or loss. The summary and rows use one quote snapshot. Sort by P&L, symbol or current value. A holding opens its ticket on Sell.
+- **Market** streams ten stocks from a shared simulation. A brief highlight beside the last price shows the latest tick. The separate Day change column measures movement from the simulated previous close. The rate menu offers Normal at about one tick per stock per second and Stress at about six.
+- **Buy and Sell** open from a stock row or the Trade tab. The ticket shows a live price and estimated value. The app checks cash or held shares at submission, commits the market order, then shows the exact fill and cash balance. Order history is available from the app bar.
+- **Holdings** show quantity, weighted average cost, LTP, current value and unrealized gain or loss. Filter to gainers or losers and sort by P&L, symbol or current value. The summary covers the full portfolio and uses the same quote snapshot as the rows and filter counts. A holding opens its ticket on Sell.
 
 The catalogue contains RELIANCE, TCS, INFY, HDFCBANK, ICICIBANK, SBIN, ITC, LT, BHARTIARTL and AXISBANK. A new installation starts with ₹5,00,000.00, an empty Favorites list and no positions or orders. List selection, rate, sort and simulated quote state start from their defaults on a fresh launch.
 
-## Android screenshots
+## App previews
+
+Rendered from the app with sample watchlists and simulated positions.
 
 <p>
   <img src="docs/screenshots/watchlists.png" alt="Saved watchlist with live quotes and drag handles" width="200">
-  <img src="docs/screenshots/market.png" alt="Simulated Market showing all ten stocks and directional flashes" width="200">
-  <img src="docs/screenshots/ticket.png" alt="Buy ticket with two typed shares and a live estimate" width="200">
+  <img src="docs/screenshots/market.png" alt="Ten market quotes with separate last price and day change columns" width="200">
+  <img src="docs/screenshots/ticket.png" alt="Buy ticket with an estimated order value and a fixed submit button" width="200">
   <img src="docs/screenshots/holdings.png" alt="Live holdings with invested value and unrealized P&L" width="200">
 </p>
 

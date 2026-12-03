@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
 import '../../../app/theme/trading_theme.dart';
+import '../../../app/trading_navigation.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/screen_widgets.dart';
 import '../../market/domain/stock.dart';
@@ -73,78 +74,131 @@ class _TicketPageState extends ConsumerState<TicketPage> {
       canPop: !state.saving,
       child: Scaffold(
         appBar: AppBar(title: const Text('Buy / Sell')),
+        bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
+            ? null
+            : TradingNavigation(
+                selected: TradingTab.trade,
+                onSelected: blocked ? null : (tab) => context.go(tab.path),
+              ),
         body: SafeArea(
           top: false,
-          child: ListView(
-            key: const ValueKey('ticket-scroll'),
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Surface(child: QuoteRow(symbol: widget.symbol)),
-              const SizedBox(height: 16),
-              _SideSelector(
-                selected: state.side,
-                onChanged: blocked ? null : controller.selectSide,
-              ),
-              const SizedBox(height: 16),
-              _Availability(symbol: widget.symbol, side: state.side),
-              const SizedBox(height: 16),
-              const _FieldTitle('Order type'),
-              const Surface(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  child: Text('Market'),
-                ),
-              ),
-              const SizedBox(height: 16),
-              const _FieldTitle('Quantity'),
-              _QuantityField(
-                controller: _quantity,
-                enabled: !blocked,
-                onStep: _step,
-                onChanged: controller.setQuantity,
-              ),
-              const SizedBox(height: 16),
-              const _FieldTitle('Estimated order value'),
-              _ProjectedValue(
-                symbol: widget.symbol,
-                quantity: parseQuantity(state.quantity),
-                side: state.side,
-              ),
-              const SizedBox(height: 14),
-              const _MarketOrderNote(),
-              if (state.error case final error?) ...[
-                const SizedBox(height: 12),
-                Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    error,
-                    style: const TextStyle(
-                      color: TradingColors.red,
-                      fontWeight: FontWeight.w600,
-                    ),
+              Expanded(
+                child: SingleChildScrollView(
+                  key: const ValueKey('ticket-scroll'),
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Surface(
+                        child: QuoteRow(
+                          symbol: widget.symbol,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 16,
+                          ),
+                          leading: CircleAvatar(
+                            radius: 20,
+                            backgroundColor: const Color(0xFFF6ECD7),
+                            foregroundColor: const Color(0xFF735022),
+                            child: Text(
+                              widget.symbol.ticker[0],
+                              style: numberStyle,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      _SideSelector(
+                        selected: state.side,
+                        onChanged: blocked ? null : controller.selectSide,
+                      ),
+                      const SizedBox(height: 22),
+                      _Availability(symbol: widget.symbol, side: state.side),
+                      const SizedBox(height: 16),
+                      const _FieldTitle('Order type'),
+                      const Surface(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
+                          child: Text('Market'),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      const _FieldTitle('Quantity'),
+                      _QuantityField(
+                        controller: _quantity,
+                        enabled: !blocked,
+                        onStep: _step,
+                        onChanged: controller.setQuantity,
+                      ),
+                      const SizedBox(height: 16),
+                      const _FieldTitle('Estimated order value'),
+                      _ProjectedValue(
+                        symbol: widget.symbol,
+                        quantity: parseQuantity(state.quantity),
+                        side: state.side,
+                      ),
+                      const SizedBox(height: 14),
+                      const _MarketOrderNote(),
+                    ],
                   ),
                 ),
-              ],
-              const SizedBox(height: 16),
-              FilledButton(
-                key: const ValueKey('submit-order'),
-                onPressed: blocked ? null : _submit,
-                style: FilledButton.styleFrom(backgroundColor: color),
-                child: state.saving
-                    ? const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (state.error case final error?) ...[
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          error,
+                          style: const TextStyle(
+                            color: TradingColors.red,
+                            fontWeight: FontWeight.w600,
                           ),
-                          SizedBox(width: 10),
-                          Text('Placing order…'),
-                        ],
-                      )
-                    : Text('Place ${state.side.label} Order'),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                    FilledButton(
+                      key: const ValueKey('submit-order'),
+                      onPressed: blocked ? null : _submit,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: color,
+                        textStyle: Theme.of(context).textTheme.labelLarge
+                            ?.copyWith(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                      child: state.saving
+                          ? const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                ),
+                                SizedBox(width: 10),
+                                Text('Placing order…'),
+                              ],
+                            )
+                          : Text('Place ${state.side.label} Order'),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -172,13 +226,15 @@ class _SideSelector extends StatelessWidget {
               onPressed: onChanged == null ? null : () => onChanged!(side),
               style: FilledButton.styleFrom(
                 backgroundColor: side != selected
-                    ? TradingColors.blueWash
+                    ? TradingColors.neutralWash
                     : side == TradeSide.buy
                     ? TradingColors.green
                     : TradingColors.red,
                 foregroundColor: side == selected
                     ? Colors.white
                     : TradingColors.ink,
+                textStyle: Theme.of(context).textTheme.labelLarge
+                    ?.copyWith(fontSize: 16, fontWeight: FontWeight.w700),
               ),
               child: Text(side.label),
             ),
@@ -219,6 +275,9 @@ class _QuantityField extends StatelessWidget {
       children: [
         IconButton(
           tooltip: 'Decrease quantity',
+          style: IconButton.styleFrom(
+            backgroundColor: TradingColors.neutralWash,
+          ),
           onPressed: enabled ? () => onStep(-1) : null,
           icon: const Icon(Icons.remove),
         ),
@@ -243,6 +302,9 @@ class _QuantityField extends StatelessWidget {
         ),
         IconButton(
           tooltip: 'Increase quantity',
+          style: IconButton.styleFrom(
+            backgroundColor: TradingColors.neutralWash,
+          ),
           onPressed: enabled ? () => onStep(1) : null,
           icon: const Icon(Icons.add),
         ),
@@ -365,17 +427,26 @@ class _MarketOrderNote extends StatelessWidget {
   const _MarketOrderNote();
 
   @override
-  Widget build(BuildContext context) => const Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Icon(Icons.info_outline_rounded, size: 19, color: TradingColors.navy),
-      SizedBox(width: 8),
-      Expanded(
-        child: Text(
-          'Orders fill at the simulated price when you submit.',
-          style: TextStyle(color: TradingColors.muted),
-        ),
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: TradingColors.blueWash,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: const Padding(
+      padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.info_outline_rounded, size: 20, color: TradingColors.navy),
+          SizedBox(width: 9),
+          Expanded(
+            child: Text(
+              'Orders fill at the simulated price when you submit.',
+              style: TextStyle(color: TradingColors.ink, fontSize: 13),
+            ),
+          ),
+        ],
       ),
-    ],
+    ),
   );
 }

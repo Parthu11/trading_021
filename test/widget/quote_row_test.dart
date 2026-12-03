@@ -10,7 +10,7 @@ import 'package:trading_021/features/market/presentation/quote_row.dart';
 import '../support/manual_market.dart';
 
 void main() {
-  testWidgets('flash follows the last tick and unrelated rows skip builds', (
+  testWidgets('only the price flashes, and unrelated rows skip builds', (
     tester,
   ) async {
     final market = ManualMarket();
@@ -33,10 +33,18 @@ void main() {
     );
 
     const stock = StockSymbol.reliance;
-    Color color() => tester
-        .widget<ColoredBox>(find.byKey(const ValueKey('flash-RELIANCE')))
-        .color;
-    expect(color(), Colors.white);
+    final flash = find.byKey(const ValueKey('flash-RELIANCE'));
+    Color? color() =>
+        (tester.widget<DecoratedBox>(flash).decoration as BoxDecoration).color;
+    expect(color(), Colors.transparent);
+    expect(
+      tester.getSize(flash).width,
+      lessThan(tester.getSize(find.byType(_BuildCounter).first).width),
+    );
+    expect(
+      find.descendant(of: flash, matching: find.text('RELIANCE')),
+      findsNothing,
+    );
     market.emit(stock, stock.openPaise + 100);
     await tester.pump();
     expect(color(), TradingColors.greenWash);
@@ -46,8 +54,9 @@ void main() {
     await tester.pump();
     expect(color(), TradingColors.redWash);
     expect(tester.widget<Icon>(lastTick).icon, Icons.arrow_drop_down_rounded);
+    expect(find.text('+22.90'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 200));
-    expect(color(), Colors.white);
+    expect(color(), Colors.transparent);
     expect(builds, {StockSymbol.reliance: 3, StockSymbol.tcs: 1});
   });
 
@@ -75,10 +84,14 @@ void main() {
     await tester.pump();
     expect(find.text(formatPaise(price)), findsOneWidget);
     expect(
-      tester
-          .widget<ColoredBox>(find.byKey(const ValueKey('flash-RELIANCE')))
+      (tester
+                  .widget<DecoratedBox>(
+                    find.byKey(const ValueKey('flash-RELIANCE')),
+                  )
+                  .decoration
+              as BoxDecoration)
           .color,
-      Colors.white,
+      Colors.transparent,
     );
     expect(find.byKey(const ValueKey('tick-direction-RELIANCE')), findsNothing);
   });
@@ -86,7 +99,7 @@ void main() {
 
 class _BuildCounter extends QuoteRow {
   const _BuildCounter({required super.symbol, required this.builds})
-    : super(flashOnTick: true);
+    : super(flashOnTick: true, marketColumns: true);
 
   final Map<StockSymbol, int> builds;
 

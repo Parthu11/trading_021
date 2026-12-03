@@ -26,6 +26,49 @@ class HoldingsSortController extends Notifier<HoldingsSort> {
   void changeSort(HoldingsSort sort) => state = sort;
 }
 
+enum HoldingsFilter {
+  all('All'),
+  gainers('Gainers'),
+  losers('Losers');
+
+  const HoldingsFilter(this.label);
+
+  final String label;
+
+  bool includes(int pnlPaise) => switch (this) {
+    all => true,
+    gainers => pnlPaise > 0,
+    losers => pnlPaise < 0,
+  };
+}
+
+final holdingsFilterProvider =
+    NotifierProvider<HoldingsFilterController, HoldingsFilter>(
+      HoldingsFilterController.new,
+    );
+
+class HoldingsFilterController extends Notifier<HoldingsFilter> {
+  @override
+  HoldingsFilter build() => HoldingsFilter.all;
+
+  void select(HoldingsFilter filter) => state = filter;
+}
+
+final holdingsFilterCountsProvider = Provider((ref) {
+  return ref.watch(
+    portfolioProvider.select((account) {
+      final rows = account.asData?.value.rows;
+      var gainers = 0;
+      var losers = 0;
+      for (final row in rows?.values ?? const <HoldingMetrics>[]) {
+        if (row.pnlPaise > 0) gainers++;
+        if (row.pnlPaise < 0) losers++;
+      }
+      return (all: rows?.length ?? 0, gainers: gainers, losers: losers);
+    }),
+  );
+});
+
 final holdingMetricsProvider = Provider.autoDispose
     .family<HoldingMetrics?, StockSymbol>(
       (ref, stock) => ref.watch(
@@ -42,7 +85,13 @@ final portfolioTotalsProvider = Provider<PortfolioTotals?>(
 final holdingOrderProvider = Provider<HoldingOrder>((ref) {
   final portfolio = ref.watch(portfolioProvider).asData?.value;
   final sort = ref.watch(holdingsSortProvider);
-  return HoldingOrder(portfolio?.orderedBy(sort) ?? const []);
+  final filter = ref.watch(holdingsFilterProvider);
+  if (portfolio == null) return HoldingOrder(const []);
+  return HoldingOrder(
+    portfolio
+        .orderedBy(sort)
+        .where((symbol) => filter.includes(portfolio.rows[symbol]!.pnlPaise)),
+  );
 });
 
 /// Value equality lets the sliver keep its children when quotes do not change order.
