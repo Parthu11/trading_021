@@ -38,17 +38,16 @@ void main() {
     ready.complete();
     await tester.pumpAndSettle();
     expect(find.text('No watchlists'), findsOneWidget);
+    expect(
+      tester
+          .widgetList<NavigationDestination>(find.byType(NavigationDestination))
+          .map((tab) => tab.label),
+      ['Watchlists', 'Market', 'Holdings'],
+    );
     await tester.tap(find.widgetWithText(NavigationDestination, 'Market'));
     await tester.pumpAndSettle();
     expect(find.text('Live Market'), findsOneWidget);
     expect(find.text('RELIANCE'), findsOneWidget);
-    await tester.tap(find.widgetWithText(NavigationDestination, 'Holdings'));
-    await tester.pumpAndSettle();
-    expect(find.text('No holdings yet'), findsOneWidget);
-
-    await tester.tap(find.widgetWithText(NavigationDestination, 'Trade'));
-    await tester.pumpAndSettle();
-    expect(find.text('Choose a stock'), findsOneWidget);
     await tester.tap(find.text('TCS'));
     await tester.pumpAndSettle();
     expect(find.text('Buy / Sell'), findsOneWidget);
@@ -59,7 +58,10 @@ void main() {
     );
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    expect(find.text('Choose a stock'), findsOneWidget);
+    expect(find.text('Live Market'), findsOneWidget);
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Holdings'));
+    await tester.pumpAndSettle();
+    expect(find.text('No holdings yet'), findsOneWidget);
 
     final binding = tester.binding;
     binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);

@@ -9,14 +9,12 @@ import '../features/market/presentation/market_page.dart';
 import '../features/trading/domain/trading.dart';
 import '../features/trading/presentation/order_pages.dart';
 import '../features/trading/presentation/ticket_page.dart';
-import '../features/trading/presentation/trade_picker_page.dart';
 import '../features/watchlists/presentation/watchlists_page.dart';
 import 'theme/trading_theme.dart';
-import 'trading_navigation.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
-    initialLocation: TradingTab.watchlists.path,
+    initialLocation: '/watchlists',
     errorBuilder: (_, _) => const _MissingPage(),
     routes: [
       StatefulShellRoute.indexedStack(
@@ -25,31 +23,20 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: TradingTab.watchlists.path,
+                path: '/watchlists',
                 builder: (_, _) => const WatchlistsPage(),
               ),
             ],
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(
-                path: TradingTab.market.path,
-                builder: (_, _) => const MarketPage(),
-              ),
+              GoRoute(path: '/market', builder: (_, _) => const MarketPage()),
             ],
           ),
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: TradingTab.trade.path,
-                builder: (_, _) => const TradePickerPage(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: TradingTab.holdings.path,
+                path: '/holdings',
                 builder: (_, _) => const HoldingsPage(),
               ),
             ],
@@ -114,9 +101,31 @@ class _TradingShell extends StatelessWidget {
       ],
     ),
     body: SafeArea(top: false, bottom: false, child: shell),
-    bottomNavigationBar: TradingNavigation(
-      selected: TradingTab.values[shell.currentIndex],
-      onSelected: (tab) => shell.goBranch(tab.index),
+    bottomNavigationBar: DecoratedBox(
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: TradingColors.line)),
+      ),
+      child: NavigationBar(
+        selectedIndex: shell.currentIndex,
+        onDestinationSelected: (index) => shell.goBranch(index),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.wallet_outlined),
+            selectedIcon: Icon(Icons.wallet),
+            label: 'Watchlists',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.bar_chart_outlined),
+            selectedIcon: Icon(Icons.bar_chart_rounded),
+            label: 'Market',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.work_outline),
+            selectedIcon: Icon(Icons.work_rounded),
+            label: 'Holdings',
+          ),
+        ],
+      ),
     ),
   );
 }

@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
 import '../../../app/theme/trading_theme.dart';
-import '../../../app/trading_navigation.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/screen_widgets.dart';
 import '../../market/domain/stock.dart';
@@ -74,12 +73,6 @@ class _TicketPageState extends ConsumerState<TicketPage> {
       canPop: !state.saving,
       child: Scaffold(
         appBar: AppBar(title: const Text('Buy / Sell')),
-        bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
-            ? null
-            : TradingNavigation(
-                selected: TradingTab.trade,
-                onSelected: blocked ? null : (tab) => context.go(tab.path),
-              ),
         body: SafeArea(
           top: false,
           child: Column(
